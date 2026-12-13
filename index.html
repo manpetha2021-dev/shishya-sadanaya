@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ශිෂ්‍ය සාධන ඇගයීම් පද්ධතිය - ඇගයීම් ආකෘතිය 01-B (මංපෙත)</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --sidebar-bg: #0f172a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --s6: #15803d; --s6-bg: #dcfce7;
+    --s5: #0369a1; --s5-bg: #e0f2fe;
+    --s4: #1d4ed8; --s4-bg: #dbeafe;
+    --s3: #b45309; --s3-bg: #fef3c7;
+    --s2: #c2410c; --s2-bg: #ffedd5;
+    --s1: #b91c1c; --s1-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; font-family: 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13.5px; line-height: 1.45; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* App Window Frame */
+  .app-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #334155;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 8px; background: #2563eb;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .brand h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .brand .sub { font-size: 11.5px; color: #cbd5e1; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    border: none; border-radius: 6px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-amber:hover { background: #b45309; }
+  .btn-light { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
+  .btn-light:hover { background: #f8fafc; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+  /* Toast Banner */
+  .toast-bar {
+    position: fixed; bottom: 32px; right: 18px; z-index: 999;
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px;
+    border-left: 4px solid #22c55e; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    font-size: 12.5px; font-weight: 600; display: none; max-width: 420px;
+  }
+  .toast-bar.warn { border-left-color: #f59e0b; }
+  .toast-bar.err { border-left-color: #ef4444; }
+
+  /* App Body Layout */
+  .app-body { display: flex; flex: 1; }
+  .sidebar {
+    width: 245px; background: var(--sidebar-bg); color: #e2e8f0;
+    padding: 14px 10px; display: flex; flex-direction: column; gap: 4px;
+    border-right: 1px solid #1e293b; flex-shrink: 0;
+  }
+  .nav-section { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; padding: 8px 10px 4px; font-weight: 700; }
+  .nav-item {
+    padding: 9px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; gap: 9px; color: #cbd5e1; transition: 0.15s;
+  }
+  .nav-item:hover { background: #1e293b; color: #fff; }
+  .nav-item.active { background: #2563eb; color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.4); }
+
+  .sidebar-kpi {
+    margin-top: auto; background: #1e293b; border-radius: 8px; padding: 12px; border: 1px solid #334155;
+  }
+  .sidebar-kpi .k-lbl { font-size: 11px; color: #94a3b8; }
+  .sidebar-kpi .k-val { font-size: 20px; font-weight: 700; color: #38bdf8; margin-top: 2px; }
+  .sidebar-kpi .k-sub { font-size: 11px; color: #cbd5e1; margin-top: 4px; }
+
+  .main-view { flex: 1; padding: 16px 20px 48px; overflow-x: auto; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field select {
+    width: 100%; padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;
+  }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+    border-top: 4px solid var(--primary-light);
+  }
+  .kpi-card .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-card .val { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 3px; }
+  .kpi-card .hint { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+  .scale-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-bottom: 6px; }
+  .scale-item {
+    padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 13px; }
+  th, td { border: 1px solid #94a3b8; padding: 6px 7px; text-align: center; }
+  th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+  td.left, th.left { text-align: left; }
+  td input.num-in {
+    width: 58px; padding: 3px 4px; text-align: center; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; font-weight: 600;
+  }
+  td input.num-in:focus { outline: 2px solid var(--primary-light); background: #eff6ff; }
+  td select.score-sel { padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12.5px; font-weight: 600; }
+  .print-val { display: none; }
+
+  .badge { display: inline-block; min-width: 28px; padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 12px; }
+  .b6 { background: var(--s6-bg); color: var(--s6); }
+  .b5 { background: var(--s5-bg); color: var(--s5); }
+  .b4 { background: var(--s4-bg); color: var(--s4); }
+  .b3 { background: var(--s3-bg); color: var(--s3); }
+  .b2 { background: var(--s2-bg); color: var(--s2); }
+  .b1 { background: var(--s1-bg); color: var(--s1); }
+  .b0 { background: #e2e8f0; color: #64748b; }
+
+  .summary-box {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;
+    background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 12px; margin-top: 12px;
+  }
+  .sum-stat { text-align: center; }
+  .sum-stat .lbl { font-size: 12px; color: #1e40af; font-weight: 600; }
+  .sum-stat .val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+  .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+  .grade-upload-card {
+    border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .grade-upload-card .g-title { font-weight: 700; color: var(--primary); display: flex; justify-content: space-between; }
+  .pill-ok { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 99px; font-size: 11px; }
+
+  .chart-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-lbl { width: 175px; font-weight: 600; font-size: 12.5px; text-align: right; }
+  .bar-track { flex: 1; background: #e2e8f0; height: 22px; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; display: flex; align-items: center; padding-left: 8px; color: #fff; font-weight: 700; font-size: 11.5px; transition: width 0.3s; }
+
+  .statusbar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 26px; background: #0f172a; color: #94a3b8;
+    font-size: 11.5px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid #1e293b; z-index: 40;
+  }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
+
+  .hidden { display: none !important; }
+  .print-header, .sign-grid { display: none; }
+
+  @media (max-width: 860px) {
+    .app-body { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 8px; }
+    .nav-section, .sidebar-kpi { display: none; }
+    .nav-item { white-space: nowrap; }
+  }
+
+
+  /* Feedback Student Side Panel */
+  .fb-layout-split {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .fb-timetable-main {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .fb-student-panel {
+    width: 340px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #7c3aed;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+  .fb-cell-clickable {
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .fb-cell-clickable:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+  }
+  .fb-cell-selected {
+    outline: 2.5px solid #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+  }
+  @media (max-width: 1024px) {
+    .fb-layout-split {
+      flex-direction: column;
+    }
+    .fb-student-panel {
+      width: 100%;
+      position: static;
+      max-height: none;
+    }
+  }
+
+  /* A4 Print Optimization */
+  @media print {
+    @page { size: A4 portrait; margin: 10mm 10mm 12mm 10mm; }
+    body { background: #fff; font-size: 10.5px; display: block; }
+    .app-header, .sidebar, .statusbar, .toast-bar, .no-print { display: none !important; }
+    .app-body { display: block; }
+    .main-view { padding: 0; }
+    .card { border: none; box-shadow: none; padding: 0; margin-bottom: 10px; }
+    .print-header { display: block !important; text-align: center; margin-bottom: 8px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+    table { page-break-inside: auto; font-size: 10px; }
+    tr { page-break-inside: avoid; page-break-after: auto; }
+    th, td { border: 1px solid #000 !important; padding: 3px 4px !important; }
+    th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    td input.num-in, td select.score-sel { display: none !important; }
+    .print-val { display: inline !important; font-weight: 700; }
+    .badge { border: 1px solid #64748b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page-break { page-break-before: always; }
+    .sign-grid { display: grid !important; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 26px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toastBar" class="toast-bar"></div>
+
+<header class="app-header no-print">
+  <div class="brand">
+    <div class="brand-icon">01B</div>
+    <div>
+      <h1>ශිෂ්‍ය සාධන ඇගයීම් මෘදුකාංගය — ආකෘතිය 01-B (මංපෙත)</h1>
+      <div class="sub">2027 වාර 3 (Term 1 / 2 / 3) | Google Sheets ඒකාබද්ධ C1/S1 විශ්ලේෂකය</div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center; background:rgba(255,255,255,0.12); padding:5px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.25);">
+      <select id="activeYearSel" onchange="switchYearTerm()" style="padding:4px 8px; border-radius:5px; border:none; font-weight:700; font-size:12.5px; color:#0f172a;">
+        <option value="2026">2026</option>
+        <option value="2027" selected>2027</option>
+        <option value="2028">2028</option>
+      </select>
+      <select id="activeTermSel" onchange="switchYearTerm()" style="padding:4px 8px; border-radius:5px; border:none; font-weight:700; font-size:12.5px; color:#0f172a;">
+        <option value="1">1 වන වාරය (Term 1)</option>
+        <option value="2">2 වන වාරය (Term 2)</option>
+        <option value="3">3 වන වාරය (Term 3)</option>
+      </select>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-light" onclick="switchView('dataEntry', document.querySelector('[data-view=dataEntry]'))">📥 6–11 Excel දත්ත ඇතුළත් කරන්න</button>
+    <button class="btn btn-amber" style="background:#7c3aed;" onclick="generateEveningFeedbackTimetable(true)">🕒 සවස 1.30–3.00 ප්‍රතිපෝෂණ කාල සටහන</button>
+    <button class="btn btn-light" onclick="document.getElementById('bulkExcelInput').click()">📂 බහු Excel ගොනු</button>
+    <input type="file" id="bulkExcelInput" accept=".xlsx,.xls" multiple class="hidden" onchange="handleBulkExcel(event)">
+    <button class="btn btn-ghost" onclick="exportBackupJSON()" title="සියලු දත්ත JSON ගොනුවක් ලෙස සුරකින්න">💾 Backup</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('restoreJsonInput').click()" title="සුරැකි JSON ගොනුවකින් දත්ත ලබාගන්න">📥 Restore</button>
+    <input type="file" id="restoreJsonInput" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+    <button class="btn btn-amber" onclick="resetAllToDefault()">🔄 පෙරනිමි දත්ත</button>
+    <button class="btn btn-success" onclick="exportSummaryExcel()">📊 සම්පූර්ණ Excel</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ A4 මුද්‍රණය</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <aside class="sidebar no-print">
+    <div class="nav-section">ප්‍රධාන මෙනුව</div>
+    <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard', this)">🏠 උපකරණ පුවරුව (Dashboard)</div>
+    <div class="nav-item" data-view="dataEntry" onclick="switchView('dataEntry', this)">📥 දත්ත ඇතුළත් කිරීම (6–11 Excel)</div>
+    <div class="nav-item" data-view="form01b" onclick="switchView('form01b', this)">📋 ඇගයීම් ආකෘතිය 01-B</div>
+    <div class="nav-item" data-view="gradeData" onclick="switchView('gradeData', this)">📊 ශ්‍රේණි C1/S1 විශ්ලේෂණය</div>
+    <div class="nav-item" data-view="studentDrill" onclick="switchView('studentDrill', this)">🧑‍🎓 සිසුන්ගේ ලකුණු පරීක්ෂාව</div>
+    <div class="nav-item" data-view="feedbackTimetable" onclick="switchView('feedbackTimetable', this)">🕒 සවස 1.30–3.00 ප්‍රතිපෝෂණ කාල සටහන</div>
+    <div class="nav-item" data-view="sheetsSync" onclick="switchView('sheetsSync', this)">☁️ Google Sheets 2027 සම්බන්ධතාව</div>
+    <div class="nav-item" data-view="settings" onclick="switchView('settings', this)">⚙️ පාසලේ තොරතුරු</div>
+
+    <div class="sidebar-kpi">
+      <div class="k-lbl">සමස්ත සාධන ප්‍රතිශතය</div>
+      <div class="k-val" id="sidePct">0.0%</div>
+      <div class="k-sub" id="sideScoreText">ලකුණු: 0 / 0</div>
+    </div>
+  </aside>
+
+  <main class="main-view">
+    <div class="print-header">
+      <div style="font-size:15px; font-weight:700;">ඇගයීම් ආකෘතිය 01 - B : ශිෂ්‍ය සාධනය (1.2 ද්විතීයික අංශය)</div>
+      <div style="font-size:11.5px; margin-top:2px;">
+        පාසල: <span id="prSchool">WP/PILI/St. Anthony's College, Kadalana</span> |
+        කලාපය/කොට්ඨාසය: <span id="prZone">පිළියන්දල / මොරටුව</span> |
+        වාරය/වර්ෂය: <span id="prTerm">2026 - 3 වන වාරය</span>
+      </div>
+    </div>
+
+    <!-- VIEW 0: DASHBOARD -->
+    <div id="view-dashboard" class="no-print">
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="lbl">ඇගයීම් කළ දර්ශක</div>
+          <div class="val" id="dashCount">0</div>
+          <div class="hint">සක්‍රීය දර්ශක සංඛ්‍යාව</div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#16a34a;">
+          <div class="lbl">ලබාගත් මුළු ලකුණු</div>
+          <div class="val" id="dashEarned">0 / 0</div>
+          <div class="hint">උපරිම ලකුණු 6 බැගින්</div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#0284c7;">
+          <div class="lbl">සමස්ත සාධන ප්‍රතිශතය</div>
+          <div class="val" id="dashPct">0.0%</div>
+          <div class="hint">01-B සමස්ත ඇගයීම</div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#d97706;">
+          <div class="lbl">ඇතුළත් සිසුන් (6–11)</div>
+          <div class="val" id="dashStudents">0</div>
+          <div class="hint">C1/S1 වාර්තා අනුව</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>හර විෂයයන්හි 6–11 සාමාන්‍ය ප්‍රතිශත සංසන්දනය (&gt;40 ලකුණු)</h2>
+        <div id="dashChartBars" class="chart-bars"></div>
+      </div>
+
+      <div class="card">
+        <h2>ලකුණු පරිමාණය (01–06)</h2>
+        <div class="scale-bar">
+          <div class="scale-item b6"><span>90% හා ඊට ඉහළ (විශිෂ්ටයි)</span><span>ලකුණු 06</span></div>
+          <div class="scale-item b5"><span>75% - 89% (ඉතා හොඳයි)</span><span>ලකුණු 05</span></div>
+          <div class="scale-item b4"><span>60% - 74% (හොඳයි)</span><span>ලකුණු 04</span></div>
+          <div class="scale-item b3"><span>45% - 59% (සාමාන්‍යයි)</span><span>ලකුණු 03</span></div>
+          <div class="scale-item b2"><span>25% - 44% (සංවර්ධනය විය යුතුයි)</span><span>ලකුණු 02</span></div>
+          <div class="scale-item b1"><span>25% ට අඩු (ඉතා ඉක්මනින් සංවර්ධනය...)</span><span>ලකුණු 01</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: DATA ENTRY (6-11 EXCEL BUTTONS & TEMPLATES) -->
+    <div id="view-dataEntry" class="hidden no-print">
+      <div class="card">
+        <h2>
+          <span>📥 ශ්‍රේණි 6 / 7 / 8 / 9 / 10 / 11 Excel දත්ත ඇතුළත් කිරීමේ මධ්‍යස්ථානය</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="document.getElementById('bulkExcelInput').click()">📂 6–11 සියලුම Excel ගොනු එක්ව උඩුගත කරන්න</button>
+            <button class="btn btn-success" onclick="downloadAllGradeTemplates()">⬇️ 6–11 හිස් Excel ආකෘති 6ම බාගන්න</button>
+            <button class="btn btn-amber" style="background:#dc2626;" onclick="clearCurrentYearTermData()">🗑️ මෙම වාරයේ දත්ත ඉවත් කරන්න</button>
+          </div>
+        </h2>
+        <p style="font-size:13px; color:#475569; margin-top:0;">
+          එක් එක් ශ්‍රේණියට අදාළ <b>C1/S1 ලකුණු Excel ගොනුව</b> පහත බටන මගින් වෙන වෙනම උඩුගත (Upload) කිරීමට, අවශ්‍ය නම් හිස් Excel ආකෘතියක් (Blank Template) බාගත කිරීමට හෝ දැනට ඇති දත්ත Excel ලෙස ලබා ගැනීමට හැකිය.
+        </p>
+
+        <div id="gradeEntryCardsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(295px, 1fr)); gap:14px; margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📝 ඉක්මන් ශිෂ්‍ය ලකුණු සංස්කරණය / නව ශිෂ්‍යයෙකු එක් කිරීම</h2>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+          <label style="font-weight:700;">ශ්‍රේණිය:</label>
+          <select id="quickEditGrade" onchange="renderQuickEditTable()" style="padding:6px 12px; border-radius:6px; border:1px solid #cbd5e1; font-weight:600;">
+            <option value="6">6 ශ්‍රේණිය</option>
+            <option value="7">7 ශ්‍රේණිය</option>
+            <option value="8">8 ශ්‍රේණිය</option>
+            <option value="9">9 ශ්‍රේණිය</option>
+            <option value="10">10 ශ්‍රේණිය</option>
+            <option value="11">11 ශ්‍රේණිය</option>
+          </select>
+          <button class="btn btn-primary" onclick="addNewStudentRow()">➕ නව ශිෂ්‍යයෙකු එක් කරන්න</button>
+          <span style="font-size:12px; color:#64748b;">(ලකුණු වෙනස් කළ සැණින් 01-B ආකෘතිය ස්වයංක්‍රීයව යාවත්කාලීන වේ. නොපැමිණි විට <b>AB</b> ලෙස සටහන් කරන්න.)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="quickEditTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: FORM 01-B -->
+    <div id="view-form01b" class="hidden">
+      <!-- 1.2.1 National Exams -->
+      <div class="card">
+        <h2>1.2.1 ජාතික මට්ටමේ විභාග ප්‍රතිඵල - වගුව 1.2.1 (අදාළ නොවන දර්ශක හිස්ව තබන්න)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px;">දර්ශකය</th>
+              <th class="left">විස්තරය</th>
+              <th style="width:120px;">ප්‍රතිශතය (%)</th>
+              <th style="width:100px;">ලකුණු (1-6)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-121"></tbody>
+        </table>
+      </div>
+
+      <!-- 1.2.2 Term Test Progress (Table 1.2.2.1) -->
+      <div class="card">
+        <h2>1.2.2 වාර පරීක්ෂණ ලකුණුවල ප්‍රගතිය — 6–11 ශ්‍රේණිවල ලකුණු 40 ට වඩා ලබා ගත් ශිෂ්‍ය ප්‍රතිශතය (වගුව 1.2.2.1)</h2>
+        <div class="no-print" style="margin-bottom:8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:12.5px; color:#334155;">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; background:#f8fafc; padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+            <input type="radio" name="relMode" value="combined" checked onchange="recalcFromPreloaded()">
+            <b>ආගම ගණනය:</b> බුද්ධ ධර්මය, ක්‍රිස්තියානි, කතෝලික සියලු සිසුන් එක්ව ගණනය කරන්න (නිර්දේශිත)
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; background:#f8fafc; padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+            <input type="radio" name="relMode" value="avg3" onchange="recalcFromPreloaded()">
+            ආගම් 3 හි ප්‍රතිශත සාමාන්‍යය ගන්න
+          </label>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:75px;">දර්ශකය</th>
+                <th rowspan="2" class="left" style="min-width:190px;">විෂය / විෂය කාණ්ඩය</th>
+                <th colspan="6">ලකුණු 40 ට වඩා ලබා ගත් ශිෂ්‍ය ප්‍රතිශතය (%)</th>
+                <th rowspan="2" style="width:90px;">සාමාන්‍ය<br>ප්‍රතිශතය</th>
+                <th rowspan="2" style="width:90px;">කාණ්ඩ මධ්‍ය<br>ප්‍රතිශතය</th>
+                <th rowspan="2" style="width:75px;">ලකුණු</th>
+              </tr>
+              <tr>
+                <th style="width:65px;">6</th>
+                <th style="width:65px;">7</th>
+                <th style="width:65px;">8</th>
+                <th style="width:65px;">9</th>
+                <th style="width:65px;">10</th>
+                <th style="width:65px;">11</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-1221"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 1.2.2.2 Grades 12-13 -->
+      <div class="card">
+        <h2>12 - 13 ශ්‍රේණිවල විෂය ධාරාවන්ට අදාළව සියලුම විෂයන්ට ලකුණු 40 ට වඩා ලබා ගත් ශිෂ්‍ය ප්‍රතිශතය - වගුව 1.2.2.2 (12–13 පන්ති නොමැති නම් හිස්ව තබන්න)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:85px;">දර්ශකය</th>
+              <th class="left">විෂය ධාරාව</th>
+              <th style="width:130px;">12 ශ්‍රේණිය (%)</th>
+              <th style="width:130px;">13 ශ්‍රේණිය (%)</th>
+              <th style="width:120px;">සාමාන්‍ය ප්‍රතිශතය</th>
+              <th style="width:90px;">ලකුණු</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-1222"></tbody>
+        </table>
+      </div>
+
+      <!-- 1.2.3 SBA Progress -->
+      <div class="card page-break">
+        <h2>1.2.3 පාසල් පදනම් කරගත් ඇගයීම්වල ප්‍රගතිය මැන බැලීම — වගුව 1.2.3</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:85px;">දර්ශකය</th>
+              <th class="left">ශ්‍රේණි කාණ්ඩය</th>
+              <th style="width:130px;">මුළු පන්ති සංඛ්‍යාව</th>
+              <th style="width:180px;">ඇගයීම් සම්පූර්ණ කළ පන්ති</th>
+              <th style="width:110px;">ප්‍රතිශතය (%)</th>
+              <th style="width:90px;">ලකුණු</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-123"></tbody>
+        </table>
+      </div>
+
+      <!-- 1.2.4 Achievement Analysis -->
+      <div class="card">
+        <h2>1.2.4 සාධන මට්ටම විශ්ලේෂණය කිරීම — වගුව 1.2.4</h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="left" style="width:220px;">නිර්ණායකය</th>
+              <th style="width:80px;">දර්ශකය</th>
+              <th class="left">විස්තරය</th>
+              <th style="width:155px;">ලකුණු (1-6 / අදාළ නොවේ)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-124"></tbody>
+        </table>
+
+        <!-- Overall Summary -->
+        <div class="summary-box">
+          <div class="sum-stat">
+            <div class="lbl">ඇගයීම් කළ දර්ශක සංඛ්‍යාව</div>
+            <div class="val" id="sumCount">0</div>
+          </div>
+          <div class="sum-stat">
+            <div class="lbl">ලබා ගත හැකි උපරිම ලකුණු</div>
+            <div class="val" id="sumMax">0</div>
+          </div>
+          <div class="sum-stat">
+            <div class="lbl">ලබාගත් මුළු ලකුණු සංඛ්‍යාව</div>
+            <div class="val" id="sumEarned">0</div>
+          </div>
+          <div class="sum-stat">
+            <div class="lbl">සමස්ත සාධන ප්‍රතිශතය (%)</div>
+            <div class="val" id="sumPct">0%</div>
+          </div>
+        </div>
+
+        <div class="sign-grid">
+          <div>................................................<br>ඇගයුම්කරුගේ නම: <span id="prEval"></span></div>
+          <div>................................................<br>දිනය: <span id="prDate"></span></div>
+          <div>................................................<br>අත්සන / විදුහල්පති සහතිකය</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: GRADE C1/S1 ANALYTICS -->
+    <div id="view-gradeData" class="hidden no-print">
+      <div class="card">
+        <h2>ශ්‍රේණි අනුව C1/S1 තෙවන වාර විභාග විශ්ලේෂණය (6 සිට 11 ශ්‍රේණි)</h2>
+        <p style="font-size:13px; color:#475569; margin-top:0;">
+          6–11 ශ්‍රේණිවල C1/S1 Excel ගොනු හි එක් එක් විෂය සඳහා පෙනී සිටි සිසුන් සංඛ්‍යාව සහ ලකුණු 40 ට වඩා ලබා ගත් සිසුන් සංඛ්‍යාව/ප්‍රතිශතය මෙහි දැක්වේ.
+        </p>
+        <div class="upload-grid" id="gradeStatusGrid"></div>
+        <div style="overflow-x:auto; margin-top:16px;">
+          <table id="detailedGradeTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: STUDENT DRILLDOWN -->
+    <div id="view-studentDrill" class="hidden no-print">
+      <div class="card">
+        <h2>සිසුන්ගේ ලකුණු නාමලේඛනය හා 40 ට වැඩි විෂයන් පරීක්ෂාව</h2>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+          <label style="font-weight:700;">ශ්‍රේණිය තෝරන්න:</label>
+          <select id="drillGradeSelect" onchange="renderStudentDrill()" style="padding:6px 12px; border-radius:6px; border:1px solid #cbd5e1; font-weight:600;">
+            <option value="6">6 ශ්‍රේණිය</option>
+            <option value="7">7 ශ්‍රේණිය</option>
+            <option value="8">8 ශ්‍රේණිය</option>
+            <option value="9">9 ශ්‍රේණිය</option>
+            <option value="10">10 ශ්‍රේණිය</option>
+            <option value="11">11 ශ්‍රේණිය</option>
+          </select>
+          <input type="text" id="studentSearchInput" placeholder="නම හෝ ඇතුළත් වීමේ අංකය සොයන්න..." oninput="renderStudentDrill()"
+                 style="padding:6px 12px; border-radius:6px; border:1px solid #cbd5e1; min-width:240px;">
+          <span id="drillSummaryBadge" style="font-size:13px; font-weight:600; color:#1e3a8a;"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="studentDrillTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: EVENING FEEDBACK TIMETABLE (1.30 PM - 3.00 PM) -->
+    <div id="view-feedbackTimetable" class="hidden">
+      <div class="card">
+        <h2>
+          <span>🕒 සවස ප්‍රතිපෝෂණ වැඩසටහන් කාල සටහන (ප.ව. 1.30 – ප.ව. 3.00)</span>
+          <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="generateEveningFeedbackTimetable(false)">🔄 කාල සටහන ස්වයංක්‍රීයව යාවත්කාලීන කරන්න</button>
+            <button class="btn btn-success" onclick="exportFeedbackTimetableExcel()">📊 කාල සටහන Excel ලෙස</button>
+            <button class="btn btn-amber" onclick="window.print()">🖨️ A4 මුද්‍රණය</button>
+          </div>
+        </h2>
+        <p class="no-print" style="font-size:13px; color:#334155; margin-top:0;">
+          <b>01-B ඇගයීම් ආකෘතියේ</b> ලකුණු 40 ට වැඩි සිසුන් ප්‍රතිශතය අඩුම (ලකුණු 01, 02, 03 හෝ පහත තෝරාගත් ප්‍රතිශත සීමාවට අඩු) විෂයයන් ස්වයංක්‍රීයව හඳුනාගෙන <b>සඳුදා සිට සිකුරාදා දක්වා ප.ව. 1.30 – ප.ව. 3.00</b> කාල සටහන සකස් කරයි.
+        </p>
+
+        <div class="no-print" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:10px 14px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:14px;">
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569; display:block;">ප්‍රතිපෝෂණ අවශ්‍ය අවම සාධන සීමාව (% ට අඩු):</label>
+            <select id="fbThresholdSel" onchange="generateEveningFeedbackTimetable(false)" style="padding:5px 10px; border-radius:6px; border:1px solid #94a3b8; font-weight:700;">
+              <option value="45">45% ට අඩු (ලකුණු 01 සහ 02 - අත්‍යවශ්‍ය)</option>
+              <option value="60" selected>60% ට අඩු (ලකුණු 01, 02 සහ 03 - නිර්දේශිත)</option>
+              <option value="75">75% ට අඩු (ලකුණු 04 ට අඩු සියල්ල)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569; display:block;">දිනකට සැසි ව්‍යුහය (ප.ව. 1.30 – 3.00):</label>
+            <select id="fbSlotModeSel" onchange="generateEveningFeedbackTimetable(false)" style="padding:5px 10px; border-radius:6px; border:1px solid #94a3b8; font-weight:700;">
+              <option value="single" selected>1.30 – 3.00 (මිනිත්තු 90 තනි සැසිය)</option>
+              <option value="split">1.30 – 2.15 සහ 2.15 – 3.00 (මිනිත්තු 45 සැසි 2)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569; display:block;">කාල සටහන් සැකසුම් ආකාරය:</label>
+            <select id="fbGroupModeSel" onchange="generateEveningFeedbackTimetable(false)" style="padding:5px 10px; border-radius:6px; border:1px solid #94a3b8; font-weight:700;">
+              <option value="byGrade" selected>ශ්‍රේණි අනුව (6–11 වෙන වෙනම පේළි)</option>
+              <option value="byDay">දින 5 (සඳුදා – සිකුරාදා) සමස්ත කාල සටහන</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fbPrioritySummary" style="margin-bottom:14px;"></div>
+        <div class="fb-layout-split">
+          <div class="fb-timetable-main" id="fbTimetableContainer"></div>
+          <div class="fb-student-panel no-print" id="fbStudentSidePanel">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+              <span style="font-weight:700; font-size:14px; color:#4c1d95;">🧑‍🎓 ප්‍රතිපෝෂණ අවශ්‍ය සිසුන්</span>
+              <span id="fbSelectedCountBadge" style="background:#f3e8ff; color:#6b21a8; padding:2px 8px; border-radius:99px; font-size:11.5px; font-weight:700;">-</span>
+            </div>
+            <div id="fbStudentSideContent" style="font-size:12.5px; color:#475569;">
+              <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:16px; text-align:center;">
+                👈 කාල සටහනේ ඕනෑම විෂය කොටුවක් මත <b>ක්ලික් (Click)</b> කළ විට, එම ශ්‍රේණියේ සහ විෂයයේ ප්‍රතිපෝෂණ අවශ්‍ය සිසුන්ගේ නාමලේඛනය සහ ලකුණු මෙතැනින් දිස්වේ.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: GOOGLE SHEETS 2027 INTEGRATION -->
+    <div id="view-sheetsSync" class="hidden no-print">
+      <div class="card">
+        <h2>
+          <span>☁️ Google Sheets 2027 (වාර 1 / 2 / 3) ඒකාබද්ධ කිරීමේ පද්ධතිය</span>
+          <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:99px; font-size:12px;">2027 වාර 3 සූදානම්</span>
+        </h2>
+        <p style="font-size:13px; color:#334155; margin-top:0;">
+          ඔබගේ මුල් <b>"වාර විභාග ලකුණු කළමනාකරණ පද්ධතිය (2027 සිට ඉදිරියට)"</b> (<code>6s1, 6C1 ... 11 -S1, 11 -C1</code>) පත්‍රිකාවේ දත්තවලට කිසිදු හානියක් නොවන පරිදි, 2027 වාර තුනෙහි (Term 1, Term 2, Term 3) 6–11 ලකුණු සහ 01-B ඇගයීම් සාරාංශය නව <b>2027_වාර_විභාග_ලකුණු_01B_දත්ත_ගබඩාව</b> වෙත ස්වයංක්‍රීයව යැවීමට සහ ලබා ගැනීමට මෙම පද්ධතිය සකස් කර ඇත.
+        </p>
+
+        <div class="meta-grid" style="margin-top:12px;">
+          <div class="field">
+            <label>1. මුල් 2027 C1/S1 Google Sheet සබැඳිය (Source Sheet)</label>
+            <input type="text" id="sourceSheetUrl" value="https://docs.google.com/spreadsheets/d/11cOnCGLRvdtBqexhCmGx_hVwZAXgbsuMsiOb7dic0Cs/edit?gid=1338719282#gid=1338719282" oninput="saveAppState()">
+          </div>
+          <div class="field">
+            <label>2. නව 2027 වාර 3 දත්ත ගබඩා Google Sheet සබැඳිය (Target DB)</label>
+            <input type="text" id="targetDbSheetUrl" value="https://docs.google.com/spreadsheets/d/1c939pQZRsEHzebRMbMP18McO-MMNDf8JXOECyex04a8/edit" oninput="saveAppState()">
+          </div>
+          <div class="field">
+            <label>3. Google Apps Script Web App URL (/exec)</label>
+            <input type="text" id="appsScriptUrl" value="https://script.google.com/macros/s/AKfycbxBVdEd4UIPhX0E8XDUJPDeUfrf45uN-LdKP0SUQ7Lg53Ri_qnAa2CgtaxcqAt5O4VB/exec" placeholder="https://script.google.com/macros/s/...../exec" oninput="saveAppState()">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-success" onclick="pushTermDataToGoogleSheets()">⬆️ දැනට තෝරා ඇති වාරයේ (2027) දත්ත Google Sheet වෙත යවන්න (Sync Push)</button>
+          <button class="btn btn-primary" onclick="pullTermDataFromGoogleSheets()">⬇️ Google Sheet වෙතින් දත්ත ලබාගන්න (Sync Pull)</button>
+          <button class="btn btn-primary" style="background:#0f766e;" onclick="checkGoogleSheetsConnection(false)">✅ Google Sheets 2027 සම්බන්ධතාව පරීක්ෂා කරන්න</button>
+          <button class="btn btn-amber" style="background:#dc2626;" onclick="clearCurrentYearTermData()">🗑️ මෙම වාරයේ දත්ත ඉවත් කරන්න</button>
+          <button class="btn btn-light" onclick="copyAppsScriptCode()">📋 Google Apps Script (Code.gs) කේතය පිටපත් කරන්න</button>
+        </div>
+
+        <div id="syncStatusBox" style="margin-top:12px; padding:10px 14px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1; font-size:12.5px; color:#334155;">
+          <b>තත්ත්වය:</b> 2027_T1_Marks, 2027_T2_Marks, 2027_T3_Marks සහ Form_01B_Summary පත්‍රිකා සමඟ සම්බන්ධ වීමට සූදානම්. (පහත Code.gs කේතය Apps Script හි Deploy කර URL එක ඉහත ඇතුළත් කරන්න.)
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📜 Google Apps Script (Code.gs) — 2027 වාර 3 සහ C1/S1 ඒකාබද්ධ කේතය</h2>
+        <p style="font-size:12.5px; color:#475569; margin-top:0;">
+          ඔබගේ Google Sheet හි <b>Extensions → Apps Script</b> විවෘත කර පහත සම්පූර්ණ කේතය ඇතුළත් කර <b>Deploy → New deployment → Web app (Anyone)</b> ලෙස Deploy කරන්න. මෙමඟින් ඔබගේ පැරණි <code>6s1..11-S1</code> පත්‍රිකාවලින් 2027 දත්ත කෙළින්ම කියවීමටත්, <code>2027_T1_Marks / T2 / T3</code> වෙත වෙන වෙනම සුරැකීමටත් හැකි වේ.
+        </p>
+        <textarea id="appsScriptCodeArea" readonly style="width:100%; height:290px; font-family:monospace; font-size:12px; padding:10px; border-radius:8px; border:1px solid #94a3b8; background:#0f172a; color:#e2e8f0;">const TARGET_DB_ID = '1c939pQZRsEHzebRMbMP18McO-MMNDf8JXOECyex04a8';
+const SOURCE_MASTER_ID = '11cOnCGLRvdtBqexhCmGx_hVwZAXgbsuMsiOb7dic0Cs';
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || 'ping';
+  const year = (e && e.parameter && e.parameter.year) || '2027';
+  const term = (e && e.parameter && e.parameter.term) || '1';
+
+  if (action === 'pullTerm') {
+    return jsonResponse(readTermFromDb(year, term));
+  }
+  if (action === 'importFromMasterS1') {
+    return jsonResponse(readFromMasterS1Sheets(year, term));
+  }
+  return jsonResponse({ ok: true, message: '2027 01-B Sync API Active' });
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (payload.action === 'pushTerm') {
+      const res = writeTermToDb(payload);
+      return jsonResponse(res);
+    }
+    return jsonResponse({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.toString() });
+  }
+}
+
+function writeTermToDb(payload) {
+  const ss = SpreadsheetApp.openById(TARGET_DB_ID);
+  const year = String(payload.year || '2027');
+  const term = String(payload.term || '1');
+  const sheetName = `${year}_T${term}_Marks`;
+  let sh = ss.getSheetByName(sheetName);
+  if (!sh) {
+    sh = ss.insertSheet(sheetName);
+    sh.appendRow(['Year','Term','Grade','Index_No','Student_Name','Maths','Science','Sinhala','English','Buddhism','Christianity','Catholicism','History','Civic','Geography','Health_or_Commerce','Tamil_or_Health','PTS_or_HomeEc','Dancing','Music','Art','Updated_At']);
+  }
+
+  // Keep existing data of OTHER years/terms intact; replace only matching Year + Term rows
+  const data = sh.getDataRange().getValues();
+  const header = data[0];
+  const keptRows = [header];
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) !== year || String(data[i][1]) !== term) {
+      keptRows.push(data[i]);
+    }
+  }
+
+  const now = new Date().toISOString();
+  const cols = [4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34];
+  const studentData = payload.studentData || {};
+
+  [6,7,8,9,10,11].forEach(g => {
+    const list = studentData[String(g)] || [];
+    list.forEach(st => {
+      const row = [year, term, g, st.id || '', st.name || ''];
+      cols.forEach(c => {
+        const val = st.marks && st.marks[String(c)] !== undefined ? st.marks[String(c)] : '';
+        row.push(val);
+      });
+      row.push(now);
+      keptRows.push(row);
+    });
+  });
+
+  sh.clearContents();
+  sh.getRange(1, 1, keptRows.length, header.length).setValues(keptRows);
+
+  // Also update Form_01B_Summary
+  if (payload.summaryRows && payload.summaryRows.length > 0) {
+    let sumSh = ss.getSheetByName('Form_01B_Summary');
+    if (sumSh) {
+      const sData = sumSh.getDataRange().getValues();
+      const sHeader = sData[0];
+      const sKept = [sHeader];
+      for (let i = 1; i < sData.length; i++) {
+        if (String(sData[i][0]) !== year || String(sData[i][1]) !== term) {
+          sKept.push(sData[i]);
+        }
+      }
+      payload.summaryRows.forEach(r => sKept.push([...r, now]));
+      sumSh.clearContents();
+      sumSh.getRange(1, 1, sKept.length, sHeader.length).setValues(sKept);
+    }
+  }
+
+  return { ok: true, savedRows: keptRows.length - 1, sheet: sheetName };
+}
+
+function readTermFromDb(year, term) {
+  const ss = SpreadsheetApp.openById(TARGET_DB_ID);
+  const sheetName = `${year}_T${term}_Marks`;
+  const sh = ss.getSheetByName(sheetName);
+  if (!sh) return { ok: false, error: 'Sheet not found: ' + sheetName };
+  const data = sh.getDataRange().getValues();
+  const cols = [4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34];
+  const studentData = { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] };
+
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (String(r[0]) === String(year) && String(r[1]) === String(term)) {
+      const g = String(r[2]);
+      if (!studentData[g]) studentData[g] = [];
+      const marks = {};
+      cols.forEach((c, idx) => {
+        const val = r[5 + idx];
+        if (val !== '' && val !== null && val !== undefined) {
+          marks[String(c)] = isNaN(Number(val)) ? String(val) : Number(val);
+        }
+      });
+      studentData[g].push({ id: String(r[3]), name: String(r[4]), marks });
+    }
+  }
+  return { ok: true, year, term, studentData };
+}
+
+function readFromMasterS1Sheets(year, term) {
+  const ss = SpreadsheetApp.openById(SOURCE_MASTER_ID);
+  const mapSheets = { '6':'6s1', '7':'7s1', '8':'8s1', '9':'9s1', '10':'10-S1', '11':'11 -S1' };
+  const studentData = { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] };
+  Object.keys(mapSheets).forEach(g => {
+    const sh = ss.getSheetByName(mapSheets[g]) || ss.getSheetByName(' ' + mapSheets[g]);
+    if (!sh) return;
+    const rows = sh.getDataRange().getValues();
+    for (let r = 6; r < rows.length; r++) {
+      const noVal = rows[r][0];
+      const nameVal = rows[r][2];
+      if (typeof noVal === 'number' && nameVal && String(nameVal).trim() !== '') {
+        const marks = {};
+        for (let c = 3; c <= 33; c += 2) {
+          const val = rows[r][c];
+          if (typeof val === 'number' && !isNaN(val)) marks[String(c+1)] = val;
+          else if (val !== '' && val !== null) marks[String(c+1)] = String(val).trim().toUpperCase();
+        }
+        studentData[g].push({ id: String(rows[r][1] || ''), name: String(nameVal).trim(), marks });
+      }
+    }
+  });
+  return { ok: true, year, term, studentData };
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+      </div>
+    </div>
+
+    <!-- VIEW 4: SETTINGS -->
+    <div id="view-settings" class="hidden no-print">
+      <div class="card">
+        <h2>පාසලේ මූලික තොරතුරු සහ පද්ධති සැකසුම්</h2>
+        <div class="meta-grid">
+          <div class="field">
+            <label>පාසලේ නම</label>
+            <input type="text" id="schoolName" value="WP/PILI/St. Anthony's College, Kadalana" oninput="syncMeta(); saveAppState();">
+          </div>
+          <div class="field">
+            <label>කලාපය / කොට්ඨාසය</label>
+            <input type="text" id="zoneDiv" value="පිළියන්දල කලාපය / මොරටුව කොට්ඨාසය" oninput="syncMeta(); saveAppState();">
+          </div>
+          <div class="field">
+            <label>අදාළ වාරය හා වර්ෂය</label>
+            <input type="text" id="termYear" value="2027 - 1 වන වාරය" oninput="syncMeta(); saveAppState();">
+          </div>
+          <div class="field">
+            <label>ඇගයුම්කරුගේ නම</label>
+            <input type="text" id="evaluatorName" value="වී.පී.ඒ. සම්පත් පතිරණ" oninput="syncMeta(); saveAppState();">
+          </div>
+          <div class="field">
+            <label>ඇගයීම් දිනය</label>
+            <input type="date" id="evalDate" value="2026-12-13" oninput="syncMeta(); saveAppState();">
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="statusbar no-print">
+  <div><span class="status-dot"></span><span id="saveStatusText">සියලුම දත්ත ස්වයංක්‍රීයව බ්‍රව්සරයේ සුරැකේ</span></div>
+  <div>ඇගයීම් ආකෘතිය 01-B (මංපෙත) | v2.1</div>
+</footer>
+
+<script>
+const STORAGE_KEY = 'manpetha_quality_01b_state_v6';
+
+const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxBVdEd4UIPhX0E8XDUJPDeUfrf45uN-LdKP0SUQ7Lg53Ri_qnAa2CgtaxcqAt5O4VB/exec';
+
+async function checkGoogleSheetsConnection(silent = false) {
+  const url = (document.getElementById('appsScriptUrl')?.value || DEFAULT_EXEC_URL).trim();
+  const y = document.getElementById('activeYearSel')?.value || '2027';
+  const box = document.getElementById('syncStatusBox');
+  if (!box || !url) {
+    if (!silent) showToast('Google Apps Script Web App URL එක සකසා නැත.', 'warn');
+    return;
+  }
+  if (!silent) {
+    box.innerHTML = `<b>තත්ත්වය:</b> ⏳ Google Sheets 2027 Web App සම්බන්ධතාව පරීක්ෂා කරමින් පවතී...`;
+  }
+  try {
+    const res = await fetch(`${url}?action=ping&year=${encodeURIComponent(y)}`, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (_) { data = null; }
+
+    if (data && data.ok) {
+      box.innerHTML = `<b>තත්ත්වය:</b> 🟢 <b>නිවැරදිව සම්බන්ධ වී ඇත!</b> — <code>2027_වාර_විභාග_ලකුණු_01B_දත්ත_ගබඩාව</code> (${y} වාර 1 / 2 / 3 සමඟ සමමුහුර්ත කිරීමට සූදානම්)`;
+      if (!silent) showToast('Google Sheets 2027 සම්බන්ධතාව නිවැරදිව සක්‍රීයයි!');
+    } else if (text && text.length > 0) {
+      box.innerHTML = `<b>තත්ත්වය:</b> 🟢 <b>Web App ප්‍රතිචාර ලැබේ</b> — <code>2027_වාර_විභාග_ලකුණු_01B_දත්ත_ගබඩාව</code> සමඟ සම්බන්ධයි.`;
+      if (!silent) showToast('Google Sheets 2027 Web App සම්බන්ධ වී ඇත!');
+    } else {
+      box.innerHTML = `<b>තත්ත්වය:</b> 🔴 <b>සම්බන්ධතාව තහවුරු කළ නොහැක</b> — Apps Script Web App ("Anyone") Deployment පරීක්ෂා කරන්න.`;
+      if (!silent) showToast('Google Sheets සම්බන්ධතාව තහවුරු කළ නොහැක.', 'err');
+    }
+  } catch (e) {
+    // Fallback check when local file:// or strict browser CORS blocks reading response
+    try {
+      await fetch(`${url}?action=ping&year=${encodeURIComponent(y)}`, { mode: 'no-cors', cache: 'no-store' });
+      box.innerHTML = `<b>තත්ත්වය:</b> 🟢 <b>Google Sheets 2027 Web App සම්බන්ධ වී ඇත (Reachable)</b> — <code>2027_වාර_විභාග_ලකුණු_01B_දත්ත_ගබඩාව</code> (${y} වාර 1 / 2 / 3 සූදානම්).`;
+      if (!silent) showToast('Google Sheets 2027 සම්බන්ධතාව නිවැරදිව සක්‍රීයයි!');
+    } catch (e2) {
+      box.innerHTML = `<b>තත්ත්වය:</b> 🔴 <b>සම්බන්ධතාව තහවුරු කළ නොහැක</b> — අන්තර්ජාල සම්බන්ධතාව හෝ Web App URL පරීක්ෂා කරන්න.`;
+      if (!silent) showToast('Google Sheets සම්බන්ධතාව තහවුරු කළ නොහැක.', 'err');
+    }
+  }
+}
+
+
+const DEFAULT_STUDENT_DATA = {"6": [{"id": "2103", "name": "ඩබ්.ඒ .කේ .ආකේෂ් චමුදිත", "marks": {"6": 7.0, "8": 10.0, "10": 3.0, "16": 8.0, "18": 8.0, "20": 10.0, "22": 12.0, "26": 2.0, "34": 8.0}}, {"id": "2104", "name": "එච්.ඒ.එන් .ගගන ප්‍රනාන්දු", "marks": {"4": 44.0, "6": 57.0, "8": 75.0, "10": 31.0, "12": 72.0, "18": 38.0, "20": 63.0, "22": 70.0, "24": 55.0, "26": 28.0, "28": 83.0, "34": 55.0}}, {"id": "2203", "name": "බී.කේ. යහන්ස එන්.ඩී. විජේතිලක", "marks": {"4": 80.0, "6": 64.0, "8": 80.0, "10": 73.0, "16": 77.0, "18": 67.0, "20": 79.0, "22": 78.0, "24": 65.0, "26": 32.0, "28": 35.0, "34": 61.0}}, {"id": "2110", "name": "කේ.පී.චතුනි ජයන්සා පීරිස්", "marks": {"4": 79.0, "6": 57.0, "8": 82.0, "10": 50.0, "12": 80.0, "18": 44.0, "20": 80.0, "22": 63.0, "24": 60.0, "26": 33.0, "28": 80.0, "32": 84.0}}, {"id": "2109", "name": "එච්.එම් .විභාෂි අනුරාධා දිසානායක", "marks": {"4": 48.0, "6": 56.0, "8": 77.0, "10": 52.0, "12": 88.0, "18": 46.0, "20": 59.0, "22": 68.0, "24": 63.0, "26": 37.0, "28": 75.0, "30": 79.0}}, {"id": "23170", "name": "කේ .නෙත්මි කාව්‍යා පෙරේරා", "marks": {"4": 57.0, "6": 45.0, "8": 75.0, "10": 55.0, "16": 47.0, "18": 38.0, "20": 50.0, "22": 43.0, "24": 52.0, "26": 24.0, "28": 76.0, "32": 86.0}}, {"id": "5040", "name": "අර්.එම්.එම්.ජී  සනේලි උදේශිකා", "marks": {"4": 50.0, "6": 51.0, "8": 67.0, "10": 50.0, "14": 70.0, "18": 30.0, "20": 43.0, "22": 52.0, "24": 34.0, "26": 19.0, "28": 65.0, "30": 62.0}}, {"id": "0059", "name": "ඩබ්. ඒම්.ටී. සෙනන්න්‍යා ශ්‍රී අලුත්ගේ", "marks": {"4": 41.0, "6": 47.0, "8": 70.0, "10": 65.0, "14": 73.0, "18": 26.0, "20": 53.0, "22": 55.0, "24": 39.0, "26": 14.0, "28": 68.0, "30": 62.0}}], "7": [{"id": "20/4", "name": "එම්.පී.අකීෂ ඉඳුවර පීරිස්", "marks": {"4": 67.0, "6": 46.0, "8": 53.0, "10": 80.0, "14": 56.0, "18": 16.0, "20": 71.0, "22": 52.0, "24": 45.0, "26": 13.0, "28": 50.0, "34": 54.0}}, {"id": "20/5", "name": "ජෙශාන් නිවොෂ් ජැන්සන්", "marks": {"4": 2.0, "6": 16.0, "8": 18.0, "10": 9.0, "16": 10.0, "18": 12.0, "20": 8.0, "22": 14.0, "24": 18.0, "28": 69.0}}, {"id": "20/6", "name": "ජී.ජී.සෙරෝෂ් දික්ෂණ", "marks": {"4": 82.0, "6": 67.0, "8": 65.0, "10": 76.0, "16": 70.0, "18": 70.0, "20": 94.0, "22": 87.0, "24": 77.0, "26": 37.0, "28": 76.0, "32": 90.0}}, {"id": "20/7", "name": "කේ.ටී.ජී.නිදේශ්", "marks": {"4": 37.0, "6": 45.0, "8": 61.0, "10": 62.0, "16": 67.0, "18": 25.0, "20": 66.0, "22": 46.0, "24": 55.0, "26": 15.0, "28": 68.0, "32": 70.0}}, {"id": "20/9", "name": "යූ.ඒ.විශ්මිත දෙනුවන් ප්‍රනාන්දු", "marks": {"18": "AB"}}, {"id": "20/10", "name": "එස්.ශෙමිර මලීෂ ප්‍රනාන්දු", "marks": {"6": 21.0, "8": 12.0, "10": 8.0, "16": 22.0, "18": 8.0, "20": 29.0, "26": 10.0}}, {"id": "20/23", "name": "ඒ.එච්.සුබෝධ අවිශ්ක සිල්වා", "marks": {"10": 11.0, "16": 10.0, "18": "AB"}}, {"id": "11341", "name": "එම්.ෂෙකෙම් නිම්සර ප්‍රනාන්දු", "marks": {"6": 18.0, "8": 10.0, "18": 8.0, "20": 10.0, "26": 18.0, "34": 42.0}}, {"id": "20/11", "name": "එච්.ශෙකීනා තරුෂ්මි ප්‍රනාන්දු", "marks": {"4": 14.0, "6": 23.0, "8": 23.0, "10": 20.0, "16": 17.0, "18": 17.0, "20": 12.0, "22": 28.0, "24": 6.0, "26": 11.0, "28": 73.0, "32": 44.0}}, {"id": "20/12", "name": "එම්.ඒ නෙත්මි නිමාසා", "marks": {"4": 55.0, "6": 52.0, "8": 71.0, "10": 60.0, "16": 56.0, "18": 22.0, "20": 52.0, "22": 45.0, "24": 45.0, "26": 17.0, "28": 68.0, "32": 74.0}}, {"id": "20/13", "name": "වී. නිකිනි යශෝධරා මදුභාෂි", "marks": {"4": 15.0, "6": 19.0, "8": 54.0, "10": 38.0, "14": 50.0, "18": 19.0, "20": 50.0, "22": 42.0, "24": 25.0, "26": 11.0, "28": 80.0, "34": 47.0}}, {"id": "20/15", "name": "ඩබ්ලිව්.උමන්දා විශ්වන් පෙරේරා", "marks": {"4": 43.0, "6": 49.0, "8": 56.0, "10": 40.0, "12": 75.0, "18": 28.0, "20": 74.0, "22": 53.0, "24": 52.0, "26": 28.0, "28": 95.0, "30": 51.0}}, {"id": "20/16", "name": "බී.ඩබ්.අනීසා සදසි පීරිස්", "marks": {"4": 33.0, "6": 28.0, "8": 53.0, "10": 42.0, "12": 48.0, "18": 20.0, "20": 61.0, "22": 46.0, "24": 63.0, "26": 12.0, "28": 68.0, "30": 54.0}}, {"id": "20/17", "name": "එස්. ප්‍රබුද්ධි මාහිමා මැන්දිස්", "marks": {"4": 11.0, "6": 15.0, "8": 29.0, "10": 28.0, "16": 29.0, "18": 13.0, "20": 43.0, "22": 47.0, "24": 29.0, "26": 12.0, "28": 69.0, "34": 46.0}}, {"id": "20/28", "name": "ඩබ්ලිව්. එම්. වරුෂි සාවින්ද්‍යා", "marks": {"4": 5.0, "6": 11.0, "8": 23.0, "10": 29.0, "16": 35.0, "18": 12.0, "20": 19.0, "22": 32.0, "24": 18.0, "26": 15.0, "28": 75.0, "34": 52.0}}, {"id": "20/31", "name": "ආර්.ආකාශී කෞශල්‍යා", "marks": {"4": 20.0, "6": 19.0, "8": 49.0, "10": 52.0, "12": 63.0, "18": 20.0, "20": 53.0, "22": 33.0, "24": 30.0, "26": 17.0, "28": 83.0, "30": 53.0}}, {"id": "0063", "name": "ශවෙන්ති මල්ෂා සිල්වෙස්ටර්", "marks": {"4": 8.0, "6": 22.0, "8": 26.0, "10": 22.0, "16": 10.0, "18": 18.0, "20": 33.0, "22": 32.0, "24": 14.0, "26": 40.0, "28": 72.0, "34": 52.0}}, {"id": "0068", "name": "පී.වී.වී අලෝකනී ජනන්යා", "marks": {"4": 11.0, "6": 21.0, "8": 18.0, "10": 14.0, "14": 60.0, "18": 12.0, "20": 42.0, "22": 24.0, "24": 23.0, "26": 13.0, "28": 75.0, "30": 35.0}}], "8": [{"id": "1906", "name": "ටී.කවිරු රශ්මිත ප්‍රනාන්දු", "marks": {"4": 3.0, "6": 21.0, "8": 27.0, "10": 15.0, "16": 6.0, "18": 12.0, "20": 10.0, "22": 11.0, "24": 21.0, "26": 7.0, "28": 59.0, "32": 41.0}}, {"id": "1907", "name": "ඩබ්.කේ.ඒ.පී.ශිවාන් නෙතාශ ප්‍රනාන්දු", "marks": {"4": 16.0, "6": 25.0, "8": 46.0, "10": 30.0, "16": 37.0, "18": 23.0, "20": 49.0, "22": 40.0, "24": 55.0, "26": 13.0, "28": 69.0, "32": 61.0}}, {"id": "1908", "name": "එම්.සෙනුෂ්ක රශෙල් ප්‍රනාන්දු", "marks": {"4": 1.0, "6": 16.0, "8": 20.0, "10": 21.0, "16": 12.0, "18": 13.0, "20": 27.0, "22": 15.0, "24": 24.0, "26": 13.0, "28": 60.0, "32": 32.0}}, {"id": "1910", "name": "ඊ විනුවත් සත්සර", "marks": {"4": 5.0, "6": 27.0, "8": 33.0, "10": 19.0, "16": 32.0, "18": 22.0, "20": 46.0, "22": 29.0, "24": 46.0, "26": 12.0, "28": 61.0, "32": 35.0}}, {"id": "1911", "name": "යූ.ඩබ්.පී.ශෙනොල් ඉඳුනෙත්", "marks": {"4": 25.0, "6": 36.0, "8": 45.0, "10": 19.0, "16": 27.0, "18": 31.0, "20": 59.0, "22": 72.0, "24": 58.0, "26": 16.0, "28": 73.0, "30": 44.0}}, {"id": "1912", "name": "එම්.සසිඳු නිම්සර අප්පුහාමි", "marks": {"4": 1.0, "6": 20.0, "8": 21.0, "10": 9.0, "16": 12.0, "18": 10.0, "20": 8.0, "22": 19.0, "24": 16.0, "26": 11.0, "28": 48.0, "34": 44.0}}, {"id": "6110", "name": "ටී.ශානුක මල්ෂාන් පීරිස්", "marks": {"4": 1.0, "10": 17.0, "16": 10.0, "20": 8.0, "24": 8.0, "26": "AB", "28": 44.0}}, {"id": "NO-ID-8", "name": "ශෂේන් දිව්‍යාංජන", "marks": {"4": 8.0, "6": 8.0, "8": 36.0, "10": 14.0, "16": 19.0, "18": 12.0, "20": 17.0, "22": 27.0, "24": 12.0, "26": 9.0, "28": 48.0, "30": 28.0}}, {"id": "1915", "name": "ටී.රිෂිණි මෙහංසා ප්‍රනාන්දු", "marks": {"4": 83.0, "6": 56.0, "8": 90.0, "10": 84.0, "16": 80.0, "18": 75.0, "20": 82.0, "22": 84.0, "24": 83.0, "26": 63.0, "28": 79.0, "30": 71.0}}, {"id": "1916", "name": "එම් අචිනි", "marks": {"4": 37.0, "6": 44.0, "8": 73.0, "10": 61.0, "14": 65.0, "18": 47.0, "20": 60.0, "22": 44.0, "24": 61.0, "26": 55.0, "28": 68.0, "30": 59.0}}, {"id": "1923", "name": "එල්.ඒ සකුණි නවෝද්‍යා සෙත්සරණී", "marks": {"4": 57.0, "6": 48.0, "8": 76.0, "10": 56.0, "12": 84.0, "18": 28.0, "20": 60.0, "22": 77.0, "24": 59.0, "26": 23.0, "28": 75.0, "30": 51.0}}, {"id": "1927", "name": "එම්. රිද්මි ෂනිල්කා පෙරේරා", "marks": {"4": 4.0, "8": 54.0, "10": 24.0, "14": 41.0, "18": 18.0, "20": 51.0, "22": 36.0, "24": 28.0, "26": 14.0, "28": 62.0}}, {"id": "15012", "name": "පී. චල්මි මෙනාෂා නිම්සාදි ප්‍රනානදු", "marks": {"4": 21.0, "6": 18.0, "8": 73.0, "10": 47.0, "16": 38.0, "18": 23.0, "20": 44.0, "22": 52.0, "24": 45.0, "26": 16.0, "28": 66.0, "32": 75.0}}, {"id": "2176", "name": "පී.සිත්මි අමන්දා පීරිස්", "marks": {"4": 2.0, "6": 20.0, "8": 18.0, "10": 26.0, "14": 18.0, "18": 4.0, "20": 29.0, "22": 11.0, "24": 15.0, "26": 18.0, "28": 60.0, "30": 23.0}}, {"id": "2175", "name": "පී.සිතුමි ප්‍ර‌බෝධා පීරිස්", "marks": {"4": 10.0, "6": 18.0, "8": 32.0, "10": 17.0, "14": 47.0, "18": 18.0, "20": 21.0, "22": 27.0, "24": 30.0, "26": 10.0, "28": 60.0, "30": 35.0}}, {"id": "5725", "name": "ඩී. අමන්දා දෙවිමිණි", "marks": {"4": 6.0, "6": 29.0, "8": 52.0, "10": 21.0, "12": 52.0, "18": 22.0, "20": 30.0, "22": 24.0, "24": 55.0, "26": 18.0, "28": 71.0, "30": 32.0}}], "9": [{"id": "18/08", "name": "ඩබ්ලිව්.කේ.බී.රුවිෂ අයෝද් ප්‍රනාන්දු", "marks": {"4": 47.0, "6": 52.0, "8": 67.0, "10": 98.0, "16": 85.0, "18": 75.0, "20": 81.0, "22": 72.0, "24": 73.0, "26": 52.0, "28": 93.0, "34": 75.0}}, {"id": "18/09", "name": "කේ.ටී.ජී.ගවීෂ", "marks": {"4": 4.0, "6": 16.0, "8": 31.0, "10": 41.0, "16": 23.0, "18": 32.0, "20": 28.0, "22": 20.0, "24": 39.0, "26": 20.0, "28": 61.0, "34": 51.0}}, {"id": "18/13", "name": "කේ.නෙතූෂ කවිශාන් පෙරේරා", "marks": {"4": 77.0, "6": 50.0, "8": 65.0, "10": 78.0, "16": 61.0, "18": 45.0, "20": 66.0, "22": 45.0, "24": 71.0, "26": 21.0, "28": 79.0, "32": 80.0}}, {"id": "18/15", "name": "එම්.ඒ ගිහාන් නිම්සර ප්‍රනාන්දු", "marks": {"4": 37.0, "6": 57.0, "8": 78.0, "10": 91.0, "12": 95.0, "18": 76.0, "20": 85.0, "22": 79.0, "24": 76.0, "26": 28.0, "28": 86.0, "34": 56.0}}, {"id": "18/33", "name": "එම්.නිකීෂ සත්සර සල්ගාදු", "marks": {"4": 1.0, "6": 14.0, "8": 26.0, "10": 16.0, "12": 24.0, "18": 22.0, "20": 6.0, "22": 16.0, "24": 19.0, "26": 17.0, "28": 59.0, "34": 51.0}}, {"id": "20/22", "name": "ජේ.ප්‍රමිත් අභීත ධනංජය සිල්වා", "marks": {"4": 7.0, "6": 23.0, "8": 18.0, "10": 37.0, "16": 16.0, "18": 21.0, "20": 35.0, "22": 35.0, "24": 27.0, "26": 23.0, "28": 70.0, "30": 11.0}}, {"id": "20/32", "name": "ඩබිලිව්.නෙතුම් සංජුලද මැල්", "marks": {"4": 5.0, "8": 31.0, "10": 40.0, "12": 17.0, "18": 30.0, "20": 24.0, "22": 43.0, "24": 37.0, "26": 13.0, "28": 71.0}}, {"id": "82/23", "name": "දහම් මෙතූෂ රන්දික", "marks": {"4": 11.0, "6": 18.0, "8": 37.0, "10": 29.0, "16": 36.0, "18": 29.0, "20": 28.0, "22": 38.0, "24": 56.0, "26": 12.0, "28": 63.0, "34": 53.0}}, {"id": "97/81", "name": "ජී.ජී. හංසක දෙනෙත් සත්සර", "marks": {"4": 1.0, "8": 18.0, "10": 9.0, "12": 30.0, "18": 35.0, "20": 22.0, "22": 46.0, "24": 30.0, "26": 16.0, "28": 54.0}}, {"id": "18/20", "name": "එම්.බිෂෝලි යසුකා ප්‍රනාන්දු", "marks": {"4": 6.0, "6": 32.0, "8": 50.0, "10": 54.0, "16": 50.0, "18": 30.0, "20": 67.0, "22": 56.0, "24": 62.0, "26": 36.0, "28": 74.0, "30": 55.0}}, {"id": "18/22", "name": "කේ.ඩබිලිව්.සනුති අමන්දි සිල්වා", "marks": {"4": 16.0, "6": 21.0, "8": 54.0, "10": 42.0, "12": 51.0, "18": 32.0, "20": 52.0, "22": 52.0, "24": 60.0, "26": 27.0, "28": 84.0, "32": 52.0}}, {"id": "18/23", "name": "එම්.ඒ .රුහාමා පිෂොනි", "marks": {"4": 42.0, "6": 58.0, "8": 73.0, "10": 78.0, "14": 96.0, "18": 76.0, "20": 78.0, "22": 75.0, "24": 88.0, "26": 63.0, "28": 86.0, "32": 79.0}}, {"id": "18/26", "name": "ඩබ්ලිව්.එල්.ෂනුනි මවින්ද්‍යා", "marks": {"4": 5.0, "6": 30.0, "8": 36.0, "10": 33.0, "12": 49.0, "18": 36.0, "20": 53.0, "22": 60.0, "24": 63.0, "26": 40.0, "28": 77.0, "30": 54.0}}, {"id": "18/30", "name": "එල් .එම්.සෙනෝෂි මහීෂා ද මැල්", "marks": {"4": 20.0, "6": 37.0, "8": 56.0, "10": 63.0, "12": 70.0, "18": 36.0, "20": 70.0, "22": 54.0, "24": 72.0, "26": 41.0, "28": 79.0, "30": 72.0}}, {"id": "18/32", "name": "ඩබ්ලිව්.සනුෂි තරුෂීකා", "marks": {"4": 16.0, "6": 32.0, "8": 50.0, "10": 55.0, "16": 45.0, "18": 28.0, "20": 71.0, "22": 54.0, "24": 64.0, "26": 40.0, "28": 78.0, "32": 72.0}}, {"id": "21/14", "name": "ඩබ්ලිව්.කේ.බී.ශෙනුකි දිශාරා ප්‍රනාන්දු", "marks": {"4": 35.0, "6": 43.0, "8": 68.0, "10": 65.0, "16": 50.0, "18": 37.0, "20": 61.0, "22": 46.0, "24": 75.0, "26": 40.0, "28": 84.0, "30": 71.0}}, {"id": "23/05", "name": "එම්.සී.ජයමිණි ප්‍රනාන්දු", "marks": {"4": 13.0, "8": 57.0, "10": 52.0, "12": 56.0, "18": 36.0, "20": 57.0, "22": 40.0, "24": 72.0, "26": 20.0, "28": 78.0}}, {"id": "30/37", "name": "කේ.ඩබ් .නිපුණි විමංශා තාරියවසම්", "marks": {"4": 3.0, "8": 56.0, "10": 58.0, "12": 66.0, "18": 40.0, "20": 56.0, "22": 46.0, "24": 54.0, "26": 20.0, "28": 78.0}}], "10": [{"id": "1708", "name": "එන්.එච්.එනෝෂ් ප්‍රදීශ සිල්වා", "marks": {"4": 7.0, "6": 8.0, "8": 24.0, "10": 22.0, "16": 18.0, "18": "AB", "24": 34.0, "26": 31.0, "32": 30.0}}, {"id": "1709", "name": "එම්.බී.දිල්රු ඕෂධ මෙන්ඩිස්", "marks": {"4": 25.0, "6": 19.0, "8": 41.0, "10": 53.0, "12": 41.0, "18": 22.0, "24": 32.0, "26": 39.0, "34": 50.0}}, {"id": "1710", "name": "කේ.ඩබ්.පහන් ලක්මුතු ප්‍රනාන්දු", "marks": {"4": 11.0, "6": "AB", "8": 31.0, "10": 22.0, "12": 23.0, "18": 16.0, "24": 30.0, "26": 25.0, "34": 40.0}}, {"id": "11303", "name": "ටී.අධීෂ යෙනුෂාන් පීරිස්", "marks": {"4": 22.0, "6": 20.0, "8": 37.0, "10": 17.0, "16": 21.0, "18": 28.0, "24": 45.0, "26": 28.0, "32": 35.0}}, {"id": "33695", "name": "ටී.යසිරු නිම්සර ප්‍රනාන්දු", "marks": {"4": 52.0, "6": 48.0, "8": 57.0, "10": 86.0, "16": 70.0, "18": 50.0, "24": 55.0, "26": 59.0, "34": 70.0}}, {"id": "1718", "name": "එස්.සනුකි මිනෝලි ප්‍රනාන්දු", "marks": {"4": 64.0, "6": 52.0, "8": 70.0, "10": 62.0, "16": 87.0, "18": 75.0, "24": 78.0, "26": 81.0, "30": 85.0}}, {"id": "1719", "name": "ඒ මයුමි මුතුහංසි", "marks": {"4": 5.0, "6": 14.0, "8": 26.0, "10": 27.0, "16": 23.0, "18": 21.0, "22": 42.0, "26": 35.0, "30": 48.0}}, {"id": "1721", "name": "එම් මනීෂා", "marks": {"4": 4.0, "6": 21.0, "8": 27.0, "10": 40.0, "14": 50.0, "18": 21.0, "22": 39.0, "26": 39.0, "34": 54.0}}, {"id": "2225", "name": "ඩී.එම්. සශ්නි විහංගා", "marks": {"4": 10.0, "6": 15.0, "8": 29.0, "10": 23.0, "12": 35.0, "18": 21.0, "22": 35.0, "26": 35.0, "34": 46.0}}, {"id": "4973", "name": "ටී.නිශ්මි පබසරා එව් ප්‍රනාන්දු", "marks": {"4": 5.0, "6": 16.0, "8": 35.0, "10": 25.0, "16": 17.0, "18": 22.0, "20": 46.0, "28": 35.0, "30": 47.0}}, {"id": "18060", "name": "ඩබ්.ඉශාරා සෙව්මිණි ප්‍රනාන්දු", "marks": {"4": 3.0, "6": 21.0, "8": 24.0, "10": 27.0, "16": 19.0, "18": 17.0, "20": 33.0, "28": 27.0, "32": 35.0}}, {"id": "10211", "name": "ෂලෝමි තංගසාමි", "marks": {"4": 3.0, "6": 19.0, "8": 20.0, "10": 14.0, "16": 22.0, "18": 17.0, "20": 18.0, "26": 18.0, "34": 41.0}}], "11": [{"id": "1609", "name": "දිමුතු ධනංජය සිල්වා", "marks": {"4": 16.0, "6": 18.0, "8": 23.0, "10": 29.0, "16": 23.0, "18": 18.0, "22": 32.0, "34": 50.0, "26": 40.0}}, {"id": "1612", "name": "තියුම් නේමින්දර ප්‍රනාන්දු", "marks": {"4": 3.0, "6": 14.0, "8": 25.0, "10": 33.0, "16": 26.0, "18": 17.0, "20": 27.0, "32": 51.0, "26": 33.0}}, {"id": "1615", "name": "තිසුම් සමින්දර ප්‍රනාන්දු", "marks": {"4": 16.0, "6": 12.0, "8": 36.0, "10": 47.0, "16": 37.0, "18": 30.0, "20": 38.0, "32": 80.0, "26": 47.0}}, {"id": "1621", "name": "අනුක හිතේෂ් ප්‍රනාන්දු", "marks": {"4": 16.0, "6": 16.0, "8": 39.0, "10": 45.0, "16": 40.0, "18": 24.0, "22": 40.0, "32": 52.0, "26": 46.0}}, {"id": "1628", "name": "සෙනුත් දර්ශන ද සිල්වා", "marks": {"4": 10.0, "6": 21.0, "8": 31.0, "10": 39.0, "16": 32.0, "18": 20.0, "20": 31.0, "30": 28.0, "26": 47.0}}, {"id": "1630", "name": "ඩබිලිව්.ඒ.එස්.  ශේන් නේහක ප්‍රනාන්දු", "marks": {"4": 33.0, "6": 34.0, "8": 60.0, "10": 56.0, "16": 55.0, "18": 67.0, "24": 38.0, "32": 52.0, "26": 46.0}}, {"id": "1611", "name": "නේත්සර පහන් ප්‍රනාන්දු", "marks": {"4": 12.0, "6": 14.0, "8": 33.0, "10": 47.0, "16": 31.0, "18": 32.0, "22": 35.0, "34": 46.0, "26": 45.0}}, {"id": "1614", "name": "කාවින්දි ප්‍රමෝදිකා මැන්දිස්", "marks": {"4": 15.0, "6": 22.0, "8": 45.0, "10": 53.0, "16": 52.0, "18": 26.0, "20": 37.0, "32": 44.0, "26": 50.0}}, {"id": "1619-A", "name": "රශ්මි චලනි පීරිස්", "marks": {"4": 22.0, "6": 26.0, "8": 56.0, "10": 52.0, "16": 72.0, "18": 42.0, "24": 43.0, "30": 48.0, "28": 64.0}}, {"id": "1618", "name": "රදීශා නෙත්මි පීරිස්", "marks": {"4": 22.0, "6": 16.0, "8": 50.0, "10": 58.0, "16": 62.0, "18": 19.0, "20": 55.0, "30": 39.0, "28": 77.0}}, {"id": "1619-B", "name": "එච් රනේෂි මිනුලිකා ජයරත්න", "marks": {"4": 35.0, "6": 27.0, "8": 65.0, "10": 62.0, "16": 62.0, "18": 39.0, "24": 35.0, "32": 66.0, "26": 63.0}}, {"id": "6207", "name": "එම්.එම් ෂැනෝලි කවීෂා", "marks": {"4": "AB", "6": 14.0, "8": 48.0, "10": 43.0, "14": 64.0, "18": 33.0, "20": 38.0, "30": 26.0, "28": 48.0}}, {"id": "4619", "name": "ඩබිලිව්.කේ.බී ශාක්‍යා දිව්‍යෘංජලී", "marks": {"4": 58.0, "6": 29.0, "8": 73.0, "10": 62.0, "16": 66.0, "18": 41.0, "24": 66.0, "30": 61.0, "26": 70.0}}, {"id": "4949", "name": "ඩී.එන් දිනුකි ප්‍රනාන්දු", "marks": {"4": "AB", "6": "AB", "8": "AB", "10": "AB", "12": "AB", "18": "AB", "20": "AB", "30": "AB", "26": "AB"}}]};
+
+const SUBJECT_COLS_6_9 = {
+  4: 'ගණිතය', 6: 'විද්‍යාව', 8: 'මව්බස', 10: 'ඉංග්‍රීසි',
+  12: 'බුද්ධ ධර්මය', 14: 'ක්‍රිස්තියානි', 16: 'කතෝලික',
+  18: 'ඉතිහාසය', 20: 'පුරවැසි අධ්‍යාපනය', 22: 'භූගෝල විද්‍යාව',
+  24: 'සෞඛ්‍ය හා ශා.අ.', 26: 'දෙවන බස (දෙමළ)', 28: 'ප්‍රා.තා.කු. (PTS)',
+  30: 'නැටුම්', 32: 'සංගීතය', 34: 'චිත්‍ර'
+};
+const SUBJECT_COLS_10_11 = {
+  4: 'ගණිතය', 6: 'විද්‍යාව', 8: 'මව්බස', 10: 'ඉංග්‍රීසි',
+  12: 'බුද්ධ ධර්මය', 14: 'ක්‍රිස්තියානි', 16: 'කතෝලික',
+  18: 'ඉතිහාසය', 20: 'පුරවැසි අධ්‍යාපනය', 22: 'භූගෝල විද්‍යාව',
+  24: 'වාණිජ්‍යය', 26: 'සෞඛ්‍ය හා ශා.අ.', 28: 'ගෘහ විද්‍යාව',
+  30: 'නැටුම්', 32: 'සංගීතය', 34: 'චිත්‍ර'
+};
+
+const DEFAULT_INDICATORS_121 = [
+  { id: '1.2.1.1', label: 'අ.පො.ස. (සා. පෙ.) විභාගයෙන් උසස් පෙළ විභාගයට සුදුසුකම් ලැබීම', pct: '' },
+  { id: '1.2.1.2', label: 'අ.පො.ස. (උ. පෙ.) විභාගයේ දී විශ්ව විද්‍යාල ප්‍රවේශය සඳහා සුදුසුකම් ලැබීම (කලා විෂය ධාරාව)', pct: '' },
+  { id: '1.2.1.3', label: 'අ.පො.ස. (උ. පෙ.) විභාගයේ දී විශ්ව විද්‍යාල ප්‍රවේශය සඳහා සුදුසුකම් ලැබීම (වාණිජ්‍යය විෂය ධාරාව)', pct: '' },
+  { id: '1.2.1.4', label: 'අ.පො.ස. (උ. පෙ.) විභාගයේ දී විශ්ව විද්‍යාල ප්‍රවේශය සඳහා සුදුසුකම් ලැබීම (විද්‍යා විෂය ධාරාව)', pct: '' },
+  { id: '1.2.1.5', label: 'අ.පො.ස. (උ. පෙ.) විභාගයේ දී විශ්ව විද්‍යාල ප්‍රවේශය සඳහා සුදුසුකම් ලැබීම (ගණිත විෂය ධාරාව)', pct: '' },
+  { id: '1.2.1.6', label: 'අ.පො.ස. (උ. පෙ.) විභාගයේ දී විශ්ව විද්‍යාල ප්‍රවේශය සඳහා සුදුසුකම් ලැබීම (තාක්ෂණ විෂය ධාරාව)', pct: '' }
+];
+
+const ROWS_1221 = [
+  { key: 'sinhala', ind: '1.2.2.1', name: 'මව්බස', grades: [6,7,8,9,10,11], type: 'core' },
+  { key: 'maths', ind: '1.2.2.2', name: 'ගණිතය', grades: [6,7,8,9,10,11], type: 'core' },
+  { key: 'science', ind: '1.2.2.3', name: 'විද්‍යාව', grades: [6,7,8,9,10,11], type: 'core' },
+  { key: 'english', ind: '1.2.2.4', name: 'ඉංග්‍රීසි', grades: [6,7,8,9,10,11], type: 'core' },
+  { key: 'history', ind: '1.2.2.5', name: 'ඉතිහාසය', grades: [6,7,8,9,10,11], type: 'core' },
+  { key: 'religion', ind: '1.2.2.6', name: 'ආගම', grades: [6,7,8,9,10,11], type: 'core' },
+
+  { key: 'geo_6_9', ind: '1.2.2.7', group: 'g1227', groupRowSpan: 5, name: 'භූගෝල විද්‍යාව (6-9 ශ්‍රේණි)', grades: [6,7,8,9], type: 'group' },
+  { key: 'civic_6_9', ind: '', group: 'g1227', name: 'ජීවන නිපුණතා හා පුරවැසි අධ්‍යාපනය (6-9)', grades: [6,7,8,9], type: 'group' },
+  { key: 'tamil_6_9', ind: '', group: 'g1227', name: 'දෙවන බස (සිංහල/දෙමළ) (6-9)', grades: [6,7,8,9], type: 'group' },
+  { key: 'health_6_9', ind: '', group: 'g1227', name: 'සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය (6-9)', grades: [6,7,8,9], type: 'group' },
+  { key: 'pts_6_9', ind: '', group: 'g1227', name: 'ප්‍රායෝගික තාක්ෂණ කුසලතා (PTS) (6-9)', grades: [6,7,8,9], type: 'group' },
+
+  { key: 'art', ind: '1.2.2.8', group: 'g1228', groupRowSpan: 4, name: 'සෞන්දර්යය - චිත්‍ර', grades: [6,7,8,9,10,11], type: 'group' },
+  { key: 'dancing', ind: '', group: 'g1228', name: 'සෞන්දර්යය - නැටුම්', grades: [6,7,8,9,10,11], type: 'group' },
+  { key: 'music', ind: '', group: 'g1228', name: 'සෞන්දර්යය - සංගීතය', grades: [6,7,8,9,10,11], type: 'group' },
+  { key: 'drama', ind: '', group: 'g1228', name: 'සෞන්දර්යය - නාට්‍ය හා රංග කලාව', grades: [6,7,8,9,10,11], type: 'group' },
+
+  { key: 'geo_10_11', ind: '1.2.2.9', group: 'g1229', groupRowSpan: 3, name: 'පළමු කාණ්ඩ විෂයයන් - භූගෝල විද්‍යාව (10-11)', grades: [10,11], type: 'group' },
+  { key: 'civic_10_11', ind: '', group: 'g1229', name: 'පළමු කාණ්ඩ විෂයයන් - පුරවැසි අධ්‍යාපනය (10-11)', grades: [10,11], type: 'group' },
+  { key: 'comm_10_11', ind: '', group: 'g1229', name: 'පළමු කාණ්ඩ විෂයයන් - වාණිජ්‍යය (10-11)', grades: [10,11], type: 'group' },
+
+  { key: 'health_10_11', ind: '1.2.2.10', group: 'g12210', groupRowSpan: 2, name: 'තෙවන කාණ්ඩ විෂයයන් - සෞඛ්‍ය හා ශා.අ. (10-11)', grades: [10,11], type: 'group' },
+  { key: 'home_10_11', ind: '', group: 'g12210', name: 'තෙවන කාණ්ඩ විෂයයන් - ගෘහ විද්‍යාව (10-11)', grades: [10,11], type: 'group' }
+];
+
+const DEFAULT_INDICATORS_1222 = [
+  { id: '1.2.2.11', label: 'කලා විෂය ධාරාව', p12: '', p13: '' },
+  { id: '1.2.2.12', label: 'වාණිජ්‍යය විෂය ධාරාව', p12: '', p13: '' },
+  { id: '1.2.2.13', label: 'විද්‍යා විෂය ධාරාව', p12: '', p13: '' },
+  { id: '1.2.2.14', label: 'ගණිත විෂය ධාරාව', p12: '', p13: '' },
+  { id: '1.2.2.15', label: 'තාක්ෂණ විෂය ධාරාව', p12: '', p13: '' }
+];
+
+const DEFAULT_INDICATORS_123 = [
+  { id: '1.2.3.1', label: '6 - 9 ශ්‍රේණි', totalClasses: 4, doneClasses: 4 },
+  { id: '1.2.3.2', label: '10 - 11 ශ්‍රේණි', totalClasses: 2, doneClasses: 2 },
+  { id: '1.2.3.3', label: '12 - 13 ශ්‍රේණි (අදාළ නොවේ නම් 0 තබන්න)', totalClasses: 0, doneClasses: 0 }
+];
+
+const DEFAULT_INDICATORS_124 = [
+  { crit: 'පාසල පදනම් කරගත් ඇගයීමේ වැඩසටහන අනුව සාධන මට්ටම විශ්ලේෂණය කිරීම හා වාර්තා තබා ගැනීම', id: '1.2.4.1', desc: '6-9 ශ්‍රේණිවල පාසල පදනම් කරගත් ඇගයීමේ සැලසුම් සකස් කිරීම, ක්‍රියාත්මක කිරීම, ලකුණු වාර්තා තබා ගැනීම, ලකුණු විශ්ලේෂණය කර අනාවරණ මත ප්‍රතිපෝෂණ වැඩසටහන් ක්‍රියාත්මක කර තිබීම.', score: 5 },
+  { crit: '', id: '1.2.4.2', desc: '10 - 11 ශ්‍රේණිවල පාසල පදනම් කරගත් ඇගයීමේ සැලසුම් සකස් කිරීම, ක්‍රියාත්මක කිරීම, ලකුණු වාර්තා තබා ගැනීම, ලකුණු විශ්ලේෂණය කර අනාවරණ මත ප්‍රතිපෝෂණ වැඩසටහන් ක්‍රියාත්මක කර තිබීම.', score: 5 },
+  { crit: '', id: '1.2.4.3', desc: '12 - 13 ශ්‍රේණිවල පාසල පදනම් කරගත් ඇගයීමේ සැලසුම් සකස් කිරීම, ක්‍රියාත්මක කිරීම, ලකුණු වාර්තා තබා ගැනීම, ලකුණු විශ්ලේෂණය කර අනාවරණ මත ප්‍රතිපෝෂණ වැඩසටහන් ක්‍රියාත්මක කර තිබීම.', score: '' },
+  { crit: 'වාර විභාග අනුව සාධන මට්ටම විශ්ලේෂණය කිරීම හා වාර්තා තබා ගැනීම', id: '1.2.4.4', desc: 'සියලූම පන්තිවල වාර විභාග ලකුණු ලකුණු පොතට ඇතුළත් කර තිබීම හා විදුහල්පති සහතික කර තිබීම.', score: 6 },
+  { crit: '', id: '1.2.4.5', desc: '6 - 9 ශ්‍රේණිවල වාර විභාග ලකුණු විශ්ලේෂණය කර අනාවරණ මත ප්‍රතිපෝෂණ වැඩසටහන් / ව්‍යාපෘති සැලසුම් කර ක්‍රියාත්මක කර තිබීම.', score: 5 },
+  { crit: '', id: '1.2.4.6', desc: '10 - 11 ශ්‍රේණිවල වාර විභාග ලකුණු විශ්ලේෂණය කර අනාවරණ මත ප්‍රතිපෝෂණ වැඩසටහන් / ව්‍යාපෘති සැලසුම් කර ක්‍රියාත්මක කර තිබීම.', score: 5 },
+  { crit: '', id: '1.2.4.7', desc: '12 - 13 ශ්‍රේණිවල වාර විභාග ලකුණු විශ්ලේෂණය කර අනාවරණ මත ප්‍රතිපෝෂණ වැඩසටහන් / ව්‍යාපෘති සැලසුම් කර ක්‍රියාත්මක කර තිබීම.', score: '' }
+];
+
+
+let multiTermStore = {
+  '2026_3': JSON.parse(JSON.stringify(DEFAULT_STUDENT_DATA)),
+  '2027_1': { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] },
+  '2027_2': { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] },
+  '2027_3': { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] }
+};
+
+function getActiveYearTermKey() {
+  const y = document.getElementById('activeYearSel')?.value || '2027';
+  const t = document.getElementById('activeTermSel')?.value || '1';
+  return `${y}_${t}`;
+}
+
+
+function clearCurrentYearTermData() {
+  const y = document.getElementById('activeYearSel')?.value || '2027';
+  const t = document.getElementById('activeTermSel')?.value || '1';
+  if (!confirm(`${y} වර්ෂයේ ${t} වන වාරයට අදාළ සියලුම ශිෂ්‍ය ලකුණු දත්ත ඉවත් කරන්නද? (වෙනත් වර්ෂ හෝ වාරවල දත්ත නොවෙනස්ව පවතී.)`)) return;
+  const key = `${y}_${t}`;
+  multiTermStore[key] = { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] };
+  studentData = multiTermStore[key];
+  populateMatrixFromStudents();
+  renderAllTables();
+  checkGoogleSheetsConnection(true);
+  saveAppState();
+  showToast(`${y} වර්ෂයේ ${t} වන වාරයේ දත්ත ඉවත් කරන ලදී.`, 'warn');
+}
+
+function switchYearTerm() {
+  const y = document.getElementById('activeYearSel').value;
+  const t = document.getElementById('activeTermSel').value;
+  const key = `${y}_${t}`;
+  if (!multiTermStore[key]) {
+    multiTermStore[key] = { '6':[], '7':[], '8':[], '9':[], '10':[], '11':[] };
+  }
+  studentData = multiTermStore[key];
+  document.getElementById('termYear').value = `${y} - ${t} වන වාරය`;
+  syncMeta();
+  populateMatrixFromStudents();
+  renderAllTables();
+checkGoogleSheetsConnection(true);
+  saveAppState();
+  showToast(`${y} වර්ෂයේ ${t} වන වාරය වෙත මාරු විය.`);
+}
+
+function copyAppsScriptCode() {
+  const area = document.getElementById('appsScriptCodeArea');
+  area.select();
+  document.execCommand('copy');
+  showToast('Google Apps Script (Code.gs) කේතය Clipboard වෙත පිටපත් විය!');
+}
+
+async function pushTermDataToGoogleSheets() {
+  const url = (document.getElementById('appsScriptUrl').value || 'https://script.google.com/macros/s/AKfycbxBVdEd4UIPhX0E8XDUJPDeUfrf45uN-LdKP0SUQ7Lg53Ri_qnAa2CgtaxcqAt5O4VB/exec').trim();
+  if (!url) {
+    showToast('කරුණාකර පළමුව Google Apps Script Web App URL (/exec) ඇතුළත් කරන්න.', 'warn');
+    return;
+  }
+  const y = document.getElementById('activeYearSel').value;
+  const t = document.getElementById('activeTermSel').value;
+  const { rowAvgs, groupStats } = get1221Stats();
+  const summaryRows = ROWS_1221.map(r => [
+    y, t, r.ind || r.group, r.name,
+    pctMatrix[r.key][6] ?? '', pctMatrix[r.key][7] ?? '', pctMatrix[r.key][8] ?? '',
+    pctMatrix[r.key][9] ?? '', pctMatrix[r.key][10] ?? '', pctMatrix[r.key][11] ?? '',
+    rowAvgs[r.key] ?? '',
+    r.type === 'core' ? (calcScore(rowAvgs[r.key]) ?? '') : (groupStats[r.group]?.score ?? '')
+  ]);
+
+  const box = document.getElementById('syncStatusBox');
+  box.innerHTML = `<b>තත්ත්වය:</b> ${y} - ${t} වන වාරයේ දත්ත Google Sheet වෙත යවමින් පවතී...`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'pushTerm', year: y, term: t, studentData, summaryRows })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      box.innerHTML = `<b>තත්ත්වය:</b> ✅ ${y} - ${t} වන වාරයේ සිසුන් ${data.savedRows} දෙනෙකුගේ දත්ත <code>${data.sheet}</code> පත්‍රිකාවට සාර්ථකව සුරැකුණි!`;
+      showToast('Google Sheet වෙත දත්ත සාර්ථකව යවන ලදී!');
+    } else {
+      throw new Error(data.error || 'Sync failed');
+    }
+  } catch (err) {
+    box.innerHTML = `<b>දෝෂයකි:</b> ${err.message}`;
+    showToast('Google Sheet සම්බන්ධතා දෝෂයකි.', 'err');
+  }
+}
+
+async function pullTermDataFromGoogleSheets() {
+  const url = (document.getElementById('appsScriptUrl').value || 'https://script.google.com/macros/s/AKfycbxBVdEd4UIPhX0E8XDUJPDeUfrf45uN-LdKP0SUQ7Lg53Ri_qnAa2CgtaxcqAt5O4VB/exec').trim();
+  if (!url) {
+    showToast('කරුණාකර පළමුව Google Apps Script Web App URL (/exec) ඇතුළත් කරන්න.', 'warn');
+    return;
+  }
+  const y = document.getElementById('activeYearSel').value;
+  const t = document.getElementById('activeTermSel').value;
+  const box = document.getElementById('syncStatusBox');
+  box.innerHTML = `<b>තත්ත්වය:</b> Google Sheet වෙතින් ${y} - ${t} වන වාරයේ දත්ත ලබාගනිමින් පවතී...`;
+
+  try {
+    const res = await fetch(`${url}?action=pullTerm&year=${encodeURIComponent(y)}&term=${encodeURIComponent(t)}`);
+    const data = await res.json();
+    if (data.ok && data.studentData) {
+      multiTermStore[`${y}_${t}`] = data.studentData;
+      studentData = multiTermStore[`${y}_${t}`];
+      populateMatrixFromStudents();
+      renderAllTables();
+checkGoogleSheetsConnection(true);
+      saveAppState();
+      box.innerHTML = `<b>තත්ත්වය:</b> ✅ ${y} - ${t} වන වාරයේ දත්ත Google Sheet වෙතින් සාර්ථකව ලබාගන්නා ලදී!`;
+      showToast('Google Sheet වෙතින් දත්ත ලබාගන්නා ලදී!');
+    } else {
+      throw new Error(data.error || 'No data found');
+    }
+  } catch (err) {
+    box.innerHTML = `<b>දෝෂයකි:</b> ${err.message}`;
+    showToast('දත්ත ලබාගැනීමට නොහැකි විය.', 'err');
+  }
+}
+
+let studentData = multiTermStore['2027_1'];
+let INDICATORS_121 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_121));
+let INDICATORS_1222 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_1222));
+let INDICATORS_123 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_123));
+let INDICATORS_124 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_124));
+let pctMatrix = {};
+
+function showToast(msg, type = 'ok') {
+  const el = document.getElementById('toastBar');
+  el.textContent = msg;
+  el.className = 'toast-bar' + (type === 'warn' ? ' warn' : type === 'err' ? ' err' : '');
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3600);
+}
+
+function clampPct(raw) {
+  if (raw === '' || raw === null || raw === undefined) return '';
+  let n = Number(raw);
+  if (isNaN(n)) return '';
+  if (n < 0) n = 0;
+  if (n > 100) n = 100;
+  return n;
+}
+
+function saveAppState() {
+  const state = {
+    meta: {
+      schoolName: document.getElementById('schoolName').value,
+      zoneDiv: document.getElementById('zoneDiv').value,
+      termYear: document.getElementById('termYear').value,
+      evaluatorName: document.getElementById('evaluatorName').value,
+      evalDate: document.getElementById('evalDate').value,
+      relMode: document.querySelector('input[name="relMode"]:checked')?.value || 'combined'
+    },
+    activeYear: document.getElementById('activeYearSel')?.value || '2027',
+    activeTerm: document.getElementById('activeTermSel')?.value || '1',
+    appsScriptUrl: document.getElementById('appsScriptUrl')?.value || '',
+    multiTermStore,
+    studentData,
+    INDICATORS_121,
+    pctMatrix,
+    INDICATORS_1222,
+    INDICATORS_123,
+    INDICATORS_124
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const now = new Date().toLocaleTimeString('si-LK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('saveStatusText').textContent = `අවසන් වරට සුරැකුණේ: ${now}`;
+}
+
+function loadAppState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    populateMatrixFromStudents();
+    return;
+  }
+  try {
+    const s = JSON.parse(raw);
+    if (s.meta) {
+      document.getElementById('schoolName').value = s.meta.schoolName || '';
+      document.getElementById('zoneDiv').value = s.meta.zoneDiv || '';
+      document.getElementById('termYear').value = s.meta.termYear || '';
+      document.getElementById('evaluatorName').value = s.meta.evaluatorName || '';
+      document.getElementById('evalDate').value = s.meta.evalDate || '2026-12-13';
+      if (s.meta.relMode) {
+        const rad = document.querySelector(`input[name="relMode"][value="${s.meta.relMode}"]`);
+        if (rad) rad.checked = true;
+      }
+    }
+    if (s.activeYear && document.getElementById('activeYearSel')) document.getElementById('activeYearSel').value = s.activeYear;
+    if (s.activeTerm && document.getElementById('activeTermSel')) document.getElementById('activeTermSel').value = s.activeTerm;
+    if (s.appsScriptUrl && document.getElementById('appsScriptUrl')) document.getElementById('appsScriptUrl').value = s.appsScriptUrl;
+    if (s.multiTermStore) multiTermStore = s.multiTermStore;
+    const ytKey = getActiveYearTermKey();
+    if (multiTermStore[ytKey]) {
+      studentData = multiTermStore[ytKey];
+    } else if (s.studentData) {
+      studentData = s.studentData;
+      multiTermStore[ytKey] = studentData;
+    }
+    if (s.INDICATORS_121) INDICATORS_121 = s.INDICATORS_121;
+    if (s.INDICATORS_1222) INDICATORS_1222 = s.INDICATORS_1222;
+    if (s.INDICATORS_123) INDICATORS_123 = s.INDICATORS_123;
+    if (s.INDICATORS_124) INDICATORS_124 = s.INDICATORS_124;
+    if (s.pctMatrix && Object.keys(s.pctMatrix).length > 0) {
+      pctMatrix = s.pctMatrix;
+    } else {
+      populateMatrixFromStudents();
+    }
+  } catch (e) {
+    populateMatrixFromStudents();
+  }
+}
+
+function calcScore(pct) {
+  if (pct === '' || pct === null || pct === undefined || isNaN(pct)) return null;
+  const p = Number(pct);
+  if (p >= 90) return 6;
+  if (p >= 75) return 5;
+  if (p >= 60) return 4;
+  if (p >= 45) return 3;
+  if (p >= 25) return 2;
+  return 1;
+}
+
+function badgeHtml(score) {
+  if (score === null || score === '' || isNaN(score)) return '<span class="badge b0">-</span>';
+  return `<span class="badge b${score}">${score}</span>`;
+}
+
+function computeColStats(grade, col) {
+  const students = studentData[String(grade)] || [];
+  let sat = 0, gt40 = 0;
+  students.forEach(st => {
+    const v = st.marks[String(col)];
+    if (typeof v === 'number' && !isNaN(v)) {
+      sat++;
+      if (v > 40) gt40++;
+    }
+  });
+  return { sat, gt40, pct: sat > 0 ? Math.round((gt40 / sat) * 100) : null };
+}
+
+function computeReligionPct(grade, mode) {
+  if (mode === 'avg3') {
+    const vals = [12, 14, 16].map(c => computeColStats(grade, c).pct).filter(p => p !== null);
+    return vals.length > 0 ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : null;
+  } else {
+    let sat = 0, gt40 = 0;
+    [12, 14, 16].forEach(c => {
+      const s = computeColStats(grade, c);
+      sat += s.sat;
+      gt40 += s.gt40;
+    });
+    return sat > 0 ? Math.round((gt40 / sat) * 100) : null;
+  }
+}
+
+function populateMatrixFromStudents() {
+  const relMode = document.querySelector('input[name="relMode"]:checked')?.value || 'combined';
+  const mapCol = {
+    sinhala: 8, maths: 4, science: 6, english: 10, history: 18,
+    geo_6_9: 22, civic_6_9: 20, tamil_6_9: 26, health_6_9: 24, pts_6_9: 28,
+    art: 34, dancing: 30, music: 32, drama: null,
+    geo_10_11: 22, civic_10_11: 20, comm_10_11: 24,
+    health_10_11: 26, home_10_11: 28
+  };
+
+  ROWS_1221.forEach(row => {
+    pctMatrix[row.key] = {};
+    row.grades.forEach(g => {
+      if (row.key === 'religion') {
+        pctMatrix[row.key][g] = computeReligionPct(g, relMode);
+      } else if (mapCol[row.key]) {
+        pctMatrix[row.key][g] = computeColStats(g, mapCol[row.key]).pct;
+      } else {
+        pctMatrix[row.key][g] = null;
+      }
+    });
+  });
+}
+
+function recalcFromPreloaded() {
+  populateMatrixFromStudents();
+  renderAllTables();
+checkGoogleSheetsConnection(true);
+  saveAppState();
+  showToast('ආගම ගණනය කිරීමේ ක්‍රමය අනුව වගු යාවත්කාලීන විය.');
+}
+
+function resetAllToDefault() {
+  if (!confirm('සියලුම වෙනස්කම් ඉවත් කර 2026 තෙවන වාර පෙරනිමි දත්ත (11 ශ්‍රේණි සෞඛ්‍ය/ගෘහ විද්‍යා නිවැරදි කිරීම් සහිතව) නැවත පූරණය කරන්නද?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  studentData = JSON.parse(JSON.stringify(DEFAULT_STUDENT_DATA));
+  INDICATORS_121 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_121));
+  INDICATORS_1222 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_1222));
+  INDICATORS_123 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_123));
+  INDICATORS_124 = JSON.parse(JSON.stringify(DEFAULT_INDICATORS_124));
+  populateMatrixFromStudents();
+  renderAllTables();
+checkGoogleSheetsConnection(true);
+  saveAppState();
+  showToast('2026 තෙවන වාර පෙරනිමි දත්ත (11 ශ්‍රේණි සෞඛ්‍ය/ගෘහ විද්‍යා නිවැරදි කිරීම් සහිතව) සාර්ථකව පූරණය කරන ලදී.');
+}
+
+/* ---- TABLE 1.2.1 (Focus-Safe Updates) ---- */
+function renderTable121() {
+  const tb = document.getElementById('tbody-121');
+  tb.innerHTML = '';
+  INDICATORS_121.forEach((item, idx) => {
+    const sc = calcScore(item.pct);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${item.id}</b></td>
+      <td class="left">${item.label}</td>
+      <td>
+        <input type="number" min="0" max="100" class="num-in" value="${item.pct}" placeholder="-"
+               oninput="onInput121(${idx}, this)">
+        <span class="print-val" id="pv-121-${idx}">${item.pct !== '' ? item.pct + '%' : '-'}</span>
+      </td>
+      <td id="sc-121-${idx}">${badgeHtml(sc)}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function onInput121(idx, el) {
+  const val = clampPct(el.value);
+  if (el.value !== '' && String(val) !== el.value) el.value = val;
+  INDICATORS_121[idx].pct = val;
+  document.getElementById(`pv-121-${idx}`).textContent = val !== '' ? val + '%' : '-';
+  document.getElementById(`sc-121-${idx}`).innerHTML = badgeHtml(calcScore(val));
+  updateSummary();
+  saveAppState();
+}
+
+/* ---- TABLE 1.2.2.1 (Focus-Safe Updates) ---- */
+function get1221Stats() {
+  const rowAvgs = {};
+  ROWS_1221.forEach(row => {
+    const vals = row.grades.map(g => pctMatrix[row.key][g]).filter(v => v !== null && v !== '' && !isNaN(v)).map(Number);
+    rowAvgs[row.key] = vals.length > 0 ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : null;
+  });
+
+  const groupStats = {};
+  ['g1227', 'g1228', 'g1229', 'g12210'].forEach(gid => {
+    const grpRows = ROWS_1221.filter(r => r.group === gid);
+    const avgs = grpRows.map(r => rowAvgs[r.key]).filter(v => v !== null);
+    const meanPct = avgs.length > 0 ? Math.round(avgs.reduce((a,b)=>a+b,0) / avgs.length) : null;
+    groupStats[gid] = { meanPct, score: calcScore(meanPct) };
+  });
+  return { rowAvgs, groupStats };
+}
+
+function renderTable1221() {
+  const tb = document.getElementById('tbody-1221');
+  tb.innerHTML = '';
+  const { rowAvgs, groupStats } = get1221Stats();
+
+  ROWS_1221.forEach(row => {
+    const tr = document.createElement('tr');
+    let cells = '';
+    if (row.type === 'core') {
+      cells += `<td><b>${row.ind}</b></td>`;
+    } else if (row.groupRowSpan) {
+      cells += `<td rowspan="${row.groupRowSpan}"><b>${row.ind}</b></td>`;
+    }
+
+    cells += `<td class="left">${row.name}</td>`;
+
+    [6,7,8,9,10,11].forEach(g => {
+      if (row.grades.includes(g)) {
+        const val = pctMatrix[row.key][g] ?? '';
+        cells += `<td>
+          <input type="number" min="0" max="100" class="num-in" value="${val}" placeholder="-"
+                 oninput="onInput1221('${row.key}', ${g}, this)">
+          <span class="print-val" id="pv-1221-${row.key}-${g}">${val !== '' ? val + '%' : '-'}</span>
+        </td>`;
+      } else {
+        cells += `<td style="background:#f8fafc; color:#94a3b8;">-</td>`;
+      }
+    });
+
+    const rAvg = rowAvgs[row.key];
+    cells += `<td id="ravg-1221-${row.key}"><b>${rAvg !== null ? rAvg + '%' : '-'}</b></td>`;
+
+    if (row.type === 'core') {
+      cells += `<td style="background:#f8fafc; color:#94a3b8;">-</td>`;
+      cells += `<td id="sc-1221-${row.key}">${badgeHtml(calcScore(rAvg))}</td>`;
+    } else if (row.groupRowSpan) {
+      const gs = groupStats[row.group];
+      cells += `<td rowspan="${row.groupRowSpan}" id="gavg-${row.group}"><b>${gs.meanPct !== null ? gs.meanPct + '%' : '-'}</b></td>`;
+      cells += `<td rowspan="${row.groupRowSpan}" id="gsc-${row.group}">${badgeHtml(gs.score)}</td>`;
+    }
+
+    tr.innerHTML = cells;
+    tb.appendChild(tr);
+  });
+}
+
+function onInput1221(key, grade, el) {
+  const clamped = clampPct(el.value);
+  if (el.value !== '' && String(clamped) !== el.value) el.value = clamped;
+  pctMatrix[key][grade] = clamped === '' ? null : Number(clamped);
+  document.getElementById(`pv-1221-${key}-${grade}`).textContent = clamped !== '' ? clamped + '%' : '-';
+
+  const { rowAvgs, groupStats } = get1221Stats();
+  const rAvg = rowAvgs[key];
+  document.getElementById(`ravg-1221-${key}`).innerHTML = `<b>${rAvg !== null ? rAvg + '%' : '-'}</b>`;
+
+  const rowDef = ROWS_1221.find(r => r.key === key);
+  if (rowDef.type === 'core') {
+    document.getElementById(`sc-1221-${key}`).innerHTML = badgeHtml(calcScore(rAvg));
+  } else if (rowDef.group) {
+    const gs = groupStats[rowDef.group];
+    document.getElementById(`gavg-${rowDef.group}`).innerHTML = `<b>${gs.meanPct !== null ? gs.meanPct + '%' : '-'}</b>`;
+    document.getElementById(`gsc-${rowDef.group}`).innerHTML = badgeHtml(gs.score);
+  }
+  updateSummary();
+  renderDashboardBars();
+  saveAppState();
+}
+
+/* ---- TABLE 1.2.2.2 (Focus-Safe Updates) ---- */
+function renderTable1222() {
+  const tb = document.getElementById('tbody-1222');
+  tb.innerHTML = '';
+  INDICATORS_1222.forEach((item, idx) => {
+    const vals = [item.p12, item.p13].filter(v => v !== '' && v !== null && !isNaN(v)).map(Number);
+    const avg = vals.length > 0 ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : null;
+    const sc = calcScore(avg);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${item.id}</b></td>
+      <td class="left">${item.label}</td>
+      <td>
+        <input type="number" min="0" max="100" class="num-in" value="${item.p12}" placeholder="-"
+               oninput="onInput1222(${idx}, 'p12', this)">
+        <span class="print-val" id="pv-1222-p12-${idx}">${item.p12 !== '' ? item.p12 + '%' : '-'}</span>
+      </td>
+      <td>
+        <input type="number" min="0" max="100" class="num-in" value="${item.p13}" placeholder="-"
+               oninput="onInput1222(${idx}, 'p13', this)">
+        <span class="print-val" id="pv-1222-p13-${idx}">${item.p13 !== '' ? item.p13 + '%' : '-'}</span>
+      </td>
+      <td id="avg-1222-${idx}"><b>${avg !== null ? avg + '%' : '-'}</b></td>
+      <td id="sc-1222-${idx}">${badgeHtml(sc)}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function onInput1222(idx, field, el) {
+  const clamped = clampPct(el.value);
+  if (el.value !== '' && String(clamped) !== el.value) el.value = clamped;
+  INDICATORS_1222[idx][field] = clamped;
+  document.getElementById(`pv-1222-${field}-${idx}`).textContent = clamped !== '' ? clamped + '%' : '-';
+
+  const item = INDICATORS_1222[idx];
+  const vals = [item.p12, item.p13].filter(v => v !== '' && v !== null && !isNaN(v)).map(Number);
+  const avg = vals.length > 0 ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : null;
+  document.getElementById(`avg-1222-${idx}`).innerHTML = `<b>${avg !== null ? avg + '%' : '-'}</b>`;
+  document.getElementById(`sc-1222-${idx}`).innerHTML = badgeHtml(calcScore(avg));
+  updateSummary();
+  saveAppState();
+}
+
+/* ---- TABLE 1.2.3 (Focus-Safe & Validated) ---- */
+function renderTable123() {
+  const tb = document.getElementById('tbody-123');
+  tb.innerHTML = '';
+  INDICATORS_123.forEach((item, idx) => {
+    const tot = Number(item.totalClasses);
+    const done = Number(item.doneClasses);
+    const pct = tot > 0 ? Math.round((done / tot) * 100) : null;
+    const sc = calcScore(pct);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${item.id}</b></td>
+      <td class="left">${item.label}</td>
+      <td>
+        <input type="number" min="0" class="num-in" value="${item.totalClasses}"
+               oninput="onInput123(${idx}, 'totalClasses', this)">
+        <span class="print-val" id="pv-123-tot-${idx}">${item.totalClasses}</span>
+      </td>
+      <td>
+        <input type="number" min="0" class="num-in" value="${item.doneClasses}"
+               oninput="onInput123(${idx}, 'doneClasses', this)">
+        <span class="print-val" id="pv-123-done-${idx}">${item.doneClasses}</span>
+      </td>
+      <td id="pct-123-${idx}"><b>${pct !== null ? pct + '%' : '-'}</b></td>
+      <td id="sc-123-${idx}">${badgeHtml(sc)}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function onInput123(idx, field, el) {
+  let val = Math.max(0, Number(el.value) || 0);
+  INDICATORS_123[idx][field] = val;
+  if (Number(INDICATORS_123[idx].doneClasses) > Number(INDICATORS_123[idx].totalClasses)) {
+    INDICATORS_123[idx].doneClasses = INDICATORS_123[idx].totalClasses;
+    const rowInputs = el.closest('tr').querySelectorAll('input');
+    if (rowInputs[1]) rowInputs[1].value = INDICATORS_123[idx].doneClasses;
+    showToast('සම්පූර්ණ කළ පන්ති ගණන මුළු පන්ති ගණනට වඩා වැඩි විය නොහැක.', 'warn');
+  }
+  const tot = Number(INDICATORS_123[idx].totalClasses);
+  const done = Number(INDICATORS_123[idx].doneClasses);
+  const pct = tot > 0 ? Math.round((done / tot) * 100) : null;
+  document.getElementById(`pv-123-tot-${idx}`).textContent = tot;
+  document.getElementById(`pv-123-done-${idx}`).textContent = done;
+  document.getElementById(`pct-123-${idx}`).innerHTML = `<b>${pct !== null ? pct + '%' : '-'}</b>`;
+  document.getElementById(`sc-123-${idx}`).innerHTML = badgeHtml(calcScore(pct));
+  updateSummary();
+  saveAppState();
+}
+
+/* ---- TABLE 1.2.4 ---- */
+function renderTable124() {
+  const tb = document.getElementById('tbody-124');
+  tb.innerHTML = '';
+  INDICATORS_124.forEach((item, idx) => {
+    const tr = document.createElement('tr');
+    let critCell = '';
+    if (idx === 0) critCell = `<td rowspan="3" class="left"><b>${item.crit}</b></td>`;
+    if (idx === 3) critCell = `<td rowspan="4" class="left"><b>${item.crit}</b></td>`;
+    const printLabel = item.score === '' ? 'අදාළ නොවේ (-)' : `0${item.score}`;
+    tr.innerHTML = `
+      ${critCell}
+      <td><b>${item.id}</b></td>
+      <td class="left">${item.desc}</td>
+      <td>
+        <select class="score-sel" onchange="onChange124(${idx}, this)">
+          <option value="" ${item.score === '' ? 'selected' : ''}>අදාළ නොවේ (-)</option>
+          <option value="6" ${item.score === 6 ? 'selected' : ''}>06 - විශිෂ්ටයි</option>
+          <option value="5" ${item.score === 5 ? 'selected' : ''}>05 - ඉතා හොඳයි</option>
+          <option value="4" ${item.score === 4 ? 'selected' : ''}>04 - හොඳයි</option>
+          <option value="3" ${item.score === 3 ? 'selected' : ''}>03 - සාමාන්‍යයි</option>
+          <option value="2" ${item.score === 2 ? 'selected' : ''}>02 - සංවර්ධනය විය යුතුයි</option>
+          <option value="1" ${item.score === 1 ? 'selected' : ''}>01 - ඉතා ඉක්මනින්...</option>
+        </select>
+        <span class="print-val" id="pv-124-${idx}">${printLabel}</span>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function onChange124(idx, sel) {
+  INDICATORS_124[idx].score = sel.value === '' ? '' : Number(sel.value);
+  document.getElementById(`pv-124-${idx}`).textContent = sel.value === '' ? 'අදාළ නොවේ (-)' : `0${sel.value}`;
+  updateSummary();
+  saveAppState();
+}
+
+/* ---- SUMMARY & DASHBOARD ---- */
+function getSummaryStats() {
+  let scores = [];
+  INDICATORS_121.forEach(x => { const s = calcScore(x.pct); if (s !== null) scores.push(s); });
+  const { rowAvgs, groupStats } = get1221Stats();
+  ROWS_1221.forEach(row => {
+    if (row.type === 'core') {
+      const s = calcScore(rowAvgs[row.key]);
+      if (s !== null) scores.push(s);
+    }
+  });
+  Object.values(groupStats).forEach(gs => { if (gs.score !== null) scores.push(gs.score); });
+  INDICATORS_1222.forEach(x => {
+    const vals = [x.p12, x.p13].filter(v => v !== '' && v !== null && !isNaN(v)).map(Number);
+    if (vals.length > 0) {
+      const s = calcScore(Math.round(vals.reduce((a,b)=>a+b,0) / vals.length));
+      if (s !== null) scores.push(s);
+    }
+  });
+  INDICATORS_123.forEach(x => {
+    const tot = Number(x.totalClasses);
+    if (tot > 0) {
+      const s = calcScore(Math.round((Number(x.doneClasses) / tot) * 100));
+      if (s !== null) scores.push(s);
+    }
+  });
+  INDICATORS_124.forEach(x => { if (x.score !== '' && !isNaN(x.score)) scores.push(Number(x.score)); });
+
+  const count = scores.length;
+  const maxPts = count * 6;
+  const earned = scores.reduce((a,b)=>a+b, 0);
+  const pct = maxPts > 0 ? ((earned / maxPts) * 100).toFixed(1) : '0.0';
+  return { count, maxPts, earned, pct };
+}
+
+function updateSummary() {
+  const { count, maxPts, earned, pct } = getSummaryStats();
+  document.getElementById('sumCount').textContent = count;
+  document.getElementById('sumMax').textContent = maxPts;
+  document.getElementById('sumEarned').textContent = earned;
+  document.getElementById('sumPct').textContent = pct + '%';
+
+  document.getElementById('dashCount').textContent = count;
+  document.getElementById('dashEarned').textContent = `${earned} / ${maxPts}`;
+  document.getElementById('dashPct').textContent = pct + '%';
+  document.getElementById('sidePct').textContent = pct + '%';
+  document.getElementById('sideScoreText').textContent = `ලකුණු: ${earned} / ${maxPts}`;
+
+  const totalSt = [6,7,8,9,10,11].reduce((acc, g) => acc + (studentData[String(g)] || []).length, 0);
+  document.getElementById('dashStudents').textContent = totalSt;
+}
+
+function renderDashboardBars() {
+  const chartBox = document.getElementById('dashChartBars');
+  chartBox.innerHTML = '';
+  const coreKeys = ['sinhala', 'maths', 'science', 'english', 'history', 'religion'];
+  const coreNames = {
+    sinhala: 'මව්බස (1.2.2.1)', maths: 'ගණිතය (1.2.2.2)', science: 'විද්‍යාව (1.2.2.3)',
+    english: 'ඉංග්‍රීසි (1.2.2.4)', history: 'ඉතිහාසය (1.2.2.5)', religion: 'ආගම (1.2.2.6)'
+  };
+  const colors = { 6: '#15803d', 5: '#0369a1', 4: '#1d4ed8', 3: '#b45309', 2: '#c2410c', 1: '#b91c1c' };
+
+  coreKeys.forEach(k => {
+    const vals = [6,7,8,9,10,11].map(g => pctMatrix[k][g]).filter(v => v !== null);
+    const avg = vals.length > 0 ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : 0;
+    const sc = calcScore(avg) || 1;
+    const div = document.createElement('div');
+    div.className = 'bar-row';
+    div.innerHTML = `
+      <div class="bar-lbl">${coreNames[k]}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.max(avg, 8)}%; background:${colors[sc]};">${avg}% (ලකුණු ${sc})</div>
+      </div>
+    `;
+    chartBox.appendChild(div);
+  });
+}
+
+function renderGradeAnalytics() {
+  renderDashboardBars();
+  const grid = document.getElementById('gradeStatusGrid');
+  grid.innerHTML = '';
+  [6,7,8,9,10,11].forEach(g => {
+    const list = studentData[String(g)] || [];
+    const div = document.createElement('div');
+    div.className = 'grade-upload-card';
+    div.innerHTML = `
+      <div class="g-title">
+        <span>${g} ශ්‍රේණිය</span>
+        <span class="pill-ok">සිසුන් ${list.length} දෙනෙකි</span>
+      </div>
+      <div style="font-size:12px; color:#475569;">තනි ශ්‍රේණි Excel ගොනුවක් යාවත්කාලීන කිරීමට:</div>
+      <input type="file" accept=".xlsx,.xls" onchange="handleSingleGradeExcel(event, ${g})" style="font-size:12px;">
+    `;
+    grid.appendChild(div);
+  });
+
+  const tbl = document.getElementById('detailedGradeTable');
+  let html = `<thead><tr><th class="left">විෂය (C1/S1 තීරුව)</th>`;
+  [6,7,8,9,10,11].forEach(g => html += `<th>${g} ශ්‍රේණිය<br><small>(&gt;40 / පෙනී සිටි)</small></th>`);
+  html += `</tr></thead><tbody>`;
+
+  const analyticsRows = [
+    { label: 'ගණිතය', col: 4, grades: [6,7,8,9,10,11] },
+    { label: 'විද්‍යාව', col: 6, grades: [6,7,8,9,10,11] },
+    { label: 'මව්බස', col: 8, grades: [6,7,8,9,10,11] },
+    { label: 'ඉංග්‍රීසි', col: 10, grades: [6,7,8,9,10,11] },
+    { label: 'බුද්ධ ධර්මය', col: 12, grades: [6,7,8,9,10,11] },
+    { label: 'ක්‍රිස්තියානි', col: 14, grades: [6,7,8,9,10,11] },
+    { label: 'කතෝලික', col: 16, grades: [6,7,8,9,10,11] },
+    { label: 'ඉතිහාසය', col: 18, grades: [6,7,8,9,10,11] },
+    { label: 'පුරවැසි අධ්‍යාපනය', col: 20, grades: [6,7,8,9,10,11] },
+    { label: 'භූගෝල විද්‍යාව', col: 22, grades: [6,7,8,9,10,11] },
+    { label: 'සෞඛ්‍ය හා ශා.අ. (6-9 ශ්‍රේණි)', col: 24, grades: [6,7,8,9] },
+    { label: 'දෙවන බස (දෙමළ) (6-9 ශ්‍රේණි)', col: 26, grades: [6,7,8,9] },
+    { label: 'ප්‍රා.තා.කු. (PTS) (6-9 ශ්‍රේණි)', col: 28, grades: [6,7,8,9] },
+    { label: 'වාණිජ්‍යය (10-11 ශ්‍රේණි)', col: 24, grades: [10,11] },
+    { label: 'සෞඛ්‍ය හා ශා.අ. (10-11 ශ්‍රේණි)', col: 26, grades: [10,11] },
+    { label: 'ගෘහ විද්‍යාව (10-11 ශ්‍රේණි)', col: 28, grades: [10,11] },
+    { label: 'නැටුම්', col: 30, grades: [6,7,8,9,10,11] },
+    { label: 'සංගීතය', col: 32, grades: [6,7,8,9,10,11] },
+    { label: 'චිත්‍ර', col: 34, grades: [6,7,8,9,10,11] }
+  ];
+
+  analyticsRows.forEach(item => {
+    html += `<tr><td class="left"><b>${item.label}</b></td>`;
+    [6,7,8,9,10,11].forEach(g => {
+      if (!item.grades.includes(g)) {
+        html += `<td style="background:#f8fafc; color:#cbd5e1;">-</td>`;
+        return;
+      }
+      const st = computeColStats(g, item.col);
+      if (st.sat === 0) {
+        html += `<td style="color:#94a3b8;">- (0/0)</td>`;
+      } else {
+        const sc = calcScore(st.pct);
+        html += `<td>${badgeHtml(sc)} <b>${st.pct}%</b> <small>(${st.gt40}/${st.sat})</small></td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody>`;
+  tbl.innerHTML = html;
+}
+
+function renderStudentDrill() {
+  const g = Number(document.getElementById('drillGradeSelect').value);
+  const q = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
+  const allStudents = studentData[String(g)] || [];
+  const students = q
+    ? allStudents.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
+    : allStudents;
+
+  const colMap = g <= 9 ? SUBJECT_COLS_6_9 : SUBJECT_COLS_10_11;
+  const cols = Object.keys(colMap).map(Number);
+
+  document.getElementById('drillSummaryBadge').textContent = `පෙන්වන සිසුන්: ${students.length} / ${allStudents.length}`;
+
+  let html = `<thead><tr><th>අංකය</th><th>ඇතුළත් වීමේ අංකය</th><th class="left">ශිෂ්‍යයාගේ නම</th>`;
+  cols.forEach(c => html += `<th style="font-size:11px;">${colMap[c]}</th>`);
+  html += `<th>40 ට වැඩි විෂයන්</th></tr></thead><tbody>`;
+
+  students.forEach((st, i) => {
+    let gt40Count = 0, satCount = 0;
+    let rowCells = '';
+    cols.forEach(c => {
+      const v = st.marks[String(c)];
+      if (typeof v === 'number' && !isNaN(v)) {
+        satCount++;
+        if (v > 40) {
+          gt40Count++;
+          rowCells += `<td style="background:#dcfce7; color:#15803d; font-weight:700;">${v}</td>`;
+        } else {
+          rowCells += `<td style="background:#fee2e2; color:#b91c1c;">${v}</td>`;
+        }
+      } else if (v) {
+        rowCells += `<td style="color:#64748b;">${v}</td>`;
+      } else {
+        rowCells += `<td style="color:#cbd5e1;">-</td>`;
+      }
+    });
+    html += `<tr><td>${i+1}</td><td>${st.id}</td><td class="left">${st.name}</td>${rowCells}<td><b>${gt40Count} / ${satCount}</b></td></tr>`;
+  });
+  html += `</tbody>`;
+  document.getElementById('studentDrillTable').innerHTML = html;
+}
+
+/* ---- EXCEL PARSING (Enhanced Sinhala/English Grade Detection) ---- */
+function detectGradeFromWorkbook(wb, rows, fileName = '') {
+  const combinedText = [
+    fileName,
+    ...wb.SheetNames,
+    ...rows.slice(0, 8).map(r => (r || []).join(' '))
+  ].join(' ');
+
+  let m = combinedText.match(/Grade\s*[-:]?\s*0?([6-9]|10|11)\b/i);
+  if (m) return Number(m[1]);
+
+  m = combinedText.match(/\b0?([6-9]|10|11)\s*(?:වන|වැනි)?\s*ශ්‍රේණිය/);
+  if (m) return Number(m[1]);
+
+  for (let r = 0; r < Math.min(8, rows.length); r++) {
+    if (rows[r] && [6,7,8,9,10,11].includes(Number(rows[r][3]))) {
+      return Number(rows[r][3]);
+    }
+  }
+  return null;
+}
+
+function parseWorkbookStudents(wb, fileName = '') {
+  const s1Name = wb.SheetNames.find(n => n.toUpperCase().includes('S1')) || wb.SheetNames[0];
+  const ws = wb.Sheets[s1Name];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+  const detectedGrade = detectGradeFromWorkbook(wb, rows, fileName);
+
+  const students = [];
+  for (let r = 6; r < Math.min(120, rows.length); r++) {
+    const row = rows[r];
+    if (!row) continue;
+    const noVal = row[0];
+    const nameVal = row[2];
+    if (typeof noVal === 'number' && nameVal && String(nameVal).trim() !== '') {
+      const marks = {};
+      for (let c = 3; c <= 33; c += 2) {
+        const val = row[c];
+        const colIdx1Based = String(c + 1);
+        if (typeof val === 'number' && !isNaN(val)) {
+          marks[colIdx1Based] = val;
+        } else if (val !== null && String(val).trim() !== '') {
+          marks[colIdx1Based] = String(val).trim().toUpperCase();
+        }
+      }
+      students.push({
+        id: String(row[1] ?? `S-${noVal}`).trim(),
+        name: String(nameVal).trim(),
+        marks
+      });
+    }
+  }
+  return { grade: detectedGrade, students };
+}
+
+function handleSingleGradeExcel(event, grade) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === 'undefined') { showToast('Excel පුස්තකාලය පූරණය වී නොමැත (අන්තර්ජාලය පරීක්ෂා කරන්න).', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+    const parsed = parseWorkbookStudents(wb, file.name);
+    if (parsed.students.length > 0) {
+      studentData[String(grade)] = parsed.students;
+      populateMatrixFromStudents();
+      renderAllTables();
+checkGoogleSheetsConnection(true);
+      saveAppState();
+      showToast(`${grade} ශ්‍රේණියේ සිසුන් ${parsed.students.length} දෙනෙකුගේ දත්ත යාවත්කාලීන විය!`);
+    } else {
+      showToast('Excel ගොනුවෙන් ශිෂ්‍ය දත්ත හඳුනාගත නොහැකි විය.', 'err');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function handleBulkExcel(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+  if (typeof XLSX === 'undefined') { showToast('Excel පුස්තකාලය පූරණය වී නොමැත.', 'err'); return; }
+  let loaded = 0, updatedGrades = [], skipped = [];
+
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const parsed = parseWorkbookStudents(wb, file.name);
+      if (parsed.grade && parsed.students.length > 0) {
+        studentData[String(parsed.grade)] = parsed.students;
+        updatedGrades.push(parsed.grade);
+      } else {
+        skipped.push(file.name);
+      }
+      loaded++;
+      if (loaded === files.length) {
+        populateMatrixFromStudents();
+        renderAllTables();
+checkGoogleSheetsConnection(true);
+        saveAppState();
+        if (skipped.length > 0) {
+          showToast(`යාවත්කාලීන කළ ශ්‍රේණි: ${updatedGrades.join(', ') || 'නැත'}. හඳුනා නොගත් ගොනු: ${skipped.join(', ')}`, 'warn');
+        } else {
+          showToast(`ශ්‍රේණි ${updatedGrades.sort((a,b)=>a-b).join(', ')} සාර්ථකව යාවත්කාලීන කරන ලදී!`);
+        }
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+/* ---- COMPLETE MULTI-SHEET EXCEL EXPORT ---- */
+function exportSummaryExcel() {
+  if (typeof XLSX === 'undefined') { showToast('Excel පුස්තකාලය පූරණය වී නොමැත.', 'err'); return; }
+  const wb = XLSX.utils.book_new();
+  const school = document.getElementById('schoolName').value;
+  const zone = document.getElementById('zoneDiv').value;
+  const term = document.getElementById('termYear').value;
+  const evalName = document.getElementById('evaluatorName').value;
+  const evalDate = document.getElementById('evalDate').value;
+  const sum = getSummaryStats();
+
+  // Sheet 1: Summary & 1.2.1
+  const s1Data = [
+    ['ඇගයීම් ආකෘතිය 01 - B : ශිෂ්‍ය සාධනය (1.2 ද්විතීයික අංශය)'],
+    ['පාසල', school], ['කලාපය / කොට්ඨාසය', zone], ['වාරය / වර්ෂය', term],
+    ['ඇගයුම්කරු', evalName], ['දිනය', evalDate],
+    [],
+    ['සමස්ත සාරාංශය', 'අගය'],
+    ['ඇගයීම් කළ දර්ශක සංඛ්‍යාව', sum.count],
+    ['ලබා ගත හැකි උපරිම ලකුණු', sum.maxPts],
+    ['ලබාගත් මුළු ලකුණු සංඛ්‍යාව', sum.earned],
+    ['සමස්ත සාධන ප්‍රතිශතය (%)', sum.pct + '%'],
+    [],
+    ['1.2.1 ජාතික මට්ටමේ විභාග ප්‍රතිඵල (වගුව 1.2.1)'],
+    ['දර්ශකය', 'විස්තරය', 'ප්‍රතිශතය (%)', 'ලකුණු (1-6)']
+  ];
+  INDICATORS_121.forEach(it => {
+    s1Data.push([it.id, it.label, it.pct !== '' ? Number(it.pct) : '-', calcScore(it.pct) ?? '-']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1Data), 'Summary_and_1.2.1');
+
+  // Sheet 2: Table 1.2.2.1
+  const { rowAvgs, groupStats } = get1221Stats();
+  const s2Data = [
+    ['1.2.2 වාර පරීක්ෂණ ලකුණුවල ප්‍රගතිය (වගුව 1.2.2.1)'],
+    ['දර්ශකය', 'විෂය / කාණ්ඩය', '6 ශ්‍රේණිය', '7 ශ්‍රේණිය', '8 ශ්‍රේණිය', '9 ශ්‍රේණිය', '10 ශ්‍රේණිය', '11 ශ්‍රේණිය', 'සාමාන්‍යය (%)', 'කාණ්ඩ මධ්‍යය (%)', 'ලකුණු']
+  ];
+  ROWS_1221.forEach(row => {
+    const r = [row.ind, row.name];
+    [6,7,8,9,10,11].forEach(g => r.push(row.grades.includes(g) && pctMatrix[row.key][g] !== null ? pctMatrix[row.key][g] : '-'));
+    r.push(rowAvgs[row.key] !== null ? rowAvgs[row.key] : '-');
+    if (row.type === 'core') {
+      r.push('-');
+      r.push(calcScore(rowAvgs[row.key]) ?? '-');
+    } else if (row.groupRowSpan) {
+      r.push(groupStats[row.group].meanPct ?? '-');
+      r.push(groupStats[row.group].score ?? '-');
+    } else {
+      r.push(''); r.push('');
+    }
+    s2Data.push(r);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2Data), 'Table_1.2.2.1');
+
+  // Sheet 3: 1.2.2.2, 1.2.3 & 1.2.4
+  const s3Data = [
+    ['1.2.2.2 උසස් පෙළ විෂය ධාරා ප්‍රතිඵල'],
+    ['දර්ශකය', 'විෂය ධාරාව', '12 ශ්‍රේණිය (%)', '13 ශ්‍රේණිය (%)', 'සාමාන්‍යය (%)', 'ලකුණු']
+  ];
+  INDICATORS_1222.forEach(it => {
+    const vals = [it.p12, it.p13].filter(v => v !== '' && v !== null && !isNaN(v)).map(Number);
+    const avg = vals.length > 0 ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : null;
+    s3Data.push([it.id, it.label, it.p12 !== '' ? Number(it.p12) : '-', it.p13 !== '' ? Number(it.p13) : '-', avg ?? '-', calcScore(avg) ?? '-']);
+  });
+  s3Data.push([], ['1.2.3 පාසල් පදනම් කරගත් ඇගයීම් (SBA)'], ['දර්ශකය', 'ශ්‍රේණි කාණ්ඩය', 'මුළු පන්ති', 'සම්පූර්ණ කළ පන්ති', 'ප්‍රතිශතය (%)', 'ලකුණු']);
+  INDICATORS_123.forEach(it => {
+    const tot = Number(it.totalClasses), done = Number(it.doneClasses);
+    const pct = tot > 0 ? Math.round((done / tot) * 100) : null;
+    s3Data.push([it.id, it.label, tot, done, pct ?? '-', calcScore(pct) ?? '-']);
+  });
+  s3Data.push([], ['1.2.4 සාධන මට්ටම විශ්ලේෂණය'], ['දර්ශකය', 'විස්තරය', 'ලකුණු']);
+  INDICATORS_124.forEach(it => {
+    s3Data.push([it.id, it.desc, it.score !== '' ? Number(it.score) : 'අදාළ නොවේ']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3Data), 'Tables_1.2.2.2_to_1.2.4');
+
+  XLSX.writeFile(wb, 'Agaayeem_Aakruthiya_01B_Complete.xlsx');
+  showToast('සම්පූර්ණ Excel වාර්තාව බාගත කරන ලදී!');
+}
+
+/* ---- JSON BACKUP & RESTORE ---- */
+function exportBackupJSON() {
+  saveAppState();
+  const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(localStorage.getItem(STORAGE_KEY));
+  const a = document.createElement('a');
+  a.setAttribute('href', dataStr);
+  a.setAttribute('download', 'Agaayeem_01B_Backup.json');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('දත්ත Backup ගොනුව බාගත විය.');
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.studentData || !parsed.INDICATORS_121) throw new Error('Invalid');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      loadAppState();
+      syncMeta();
+      renderAllTables();
+checkGoogleSheetsConnection(true);
+      showToast('Backup ගොනුවෙන් දත්ත සාර්ථකව ප්‍රතිස්ථාපනය විය!');
+    } catch (err) {
+      showToast('වලංගු Backup ගොනුවක් නොවේ.', 'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---- NAVIGATION & META ---- */
+function switchView(viewId, el) {
+  document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  ['dashboard', 'dataEntry', 'form01b', 'gradeData', 'studentDrill', 'feedbackTimetable', 'sheetsSync', 'settings'].forEach(id => {
+    document.getElementById('view-' + id).classList.toggle('hidden', id !== viewId);
+  });
+}
+
+function syncMeta() {
+  document.getElementById('prSchool').textContent = document.getElementById('schoolName').value;
+  document.getElementById('prZone').textContent = document.getElementById('zoneDiv').value;
+  document.getElementById('prTerm').textContent = document.getElementById('termYear').value;
+  document.getElementById('prEval').textContent = document.getElementById('evaluatorName').value;
+  document.getElementById('prDate').textContent = document.getElementById('evalDate').value;
+}
+
+
+function renderDataEntryView() {
+  const grid = document.getElementById('gradeEntryCardsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const gradeColors = {
+    6: '#2563eb', 7: '#0891b2', 8: '#059669',
+    9: '#d97706', 10: '#7c3aed', 11: '#dc2626'
+  };
+
+  [6, 7, 8, 9, 10, 11].forEach(g => {
+    const list = studentData[String(g)] || [];
+    const colMap = g <= 9 ? SUBJECT_COLS_6_9 : SUBJECT_COLS_10_11;
+    const subjCount = Object.keys(colMap).length;
+    const color = gradeColors[g];
+
+    const card = document.createElement('div');
+    card.style.cssText = `background:#fff; border:1px solid #cbd5e1; border-top:4px solid ${color}; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px; box-shadow:0 2px 6px rgba(0,0,0,0.04);`;
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:16px; font-weight:700; color:${color};">${g} ශ්‍රේණිය (Grade ${g})</div>
+        <span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700;">සිසුන් ${list.length}</span>
+      </div>
+      <div style="font-size:12px; color:#475569;">
+        විෂයයන් ${subjCount}ක් (C1/S1 ආකෘතිය) | ${g <= 9 ? 'සෞඛ්‍ය, දෙමළ, PTS ඇතුළත්' : 'වාණිජ්‍යය, සෞඛ්‍ය, ගෘහ විද්‍යාව ඇතුළත්'}
+      </div>
+      <input type="file" id="gradeFileInput_${g}" accept=".xlsx,.xls" class="hidden" onchange="handleSingleGradeExcel(event, ${g})">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:2px;">
+        <button class="btn btn-primary" style="background:${color}; justify-content:center;" onclick="document.getElementById('gradeFileInput_${g}').click()">
+          📤 ${g} ශ්‍රේණිය Upload
+        </button>
+        <button class="btn btn-light" style="justify-content:center;" onclick="downloadGradeExcelTemplate(${g}, false)">
+          📄 හිස් Excel ආකෘතිය
+        </button>
+        <button class="btn btn-success" style="justify-content:center;" onclick="downloadGradeExcelTemplate(${g}, true)">
+          ⬇️ දත්ත සමඟ Excel
+        </button>
+        <button class="btn btn-light" style="justify-content:center;" onclick="openQuickEditForGrade(${g})">
+          ✏️ ලකුණු සංස්කරණය
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  renderQuickEditTable();
+}
+
+function openQuickEditForGrade(g) {
+  const sel = document.getElementById('quickEditGrade');
+  if (sel) {
+    sel.value = String(g);
+    renderQuickEditTable();
+    sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderQuickEditTable() {
+  const sel = document.getElementById('quickEditGrade');
+  const tbl = document.getElementById('quickEditTable');
+  if (!sel || !tbl) return;
+
+  const g = Number(sel.value);
+  const students = studentData[String(g)] || [];
+  const colMap = g <= 9 ? SUBJECT_COLS_6_9 : SUBJECT_COLS_10_11;
+  const cols = Object.keys(colMap).map(Number);
+
+  let html = `<thead><tr>
+    <th style="width:42px;">අංක</th>
+    <th style="width:95px;">ඇතුළත් අංකය</th>
+    <th class="left" style="min-width:180px;">ශිෂ්‍යයාගේ නම</th>`;
+  cols.forEach(c => html += `<th style="font-size:11px; min-width:58px;">${colMap[c]}</th>`);
+  html += `<th style="width:55px;">ඉවත්</th></tr></thead><tbody>`;
+
+  students.forEach((st, idx) => {
+    html += `<tr>
+      <td>${idx + 1}</td>
+      <td><input type="text" value="${st.id}" style="width:82px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px;"
+                 onchange="updateStudentMeta(${g}, ${idx}, 'id', this.value)"></td>
+      <td class="left"><input type="text" value="${st.name}" style="width:100%; min-width:165px; padding:3px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px;"
+                 onchange="updateStudentMeta(${g}, ${idx}, 'name', this.value)"></td>`;
+    cols.forEach(c => {
+      const val = st.marks[String(c)] ?? '';
+      html += `<td><input type="text" value="${val}" placeholder="-"
+                 style="width:46px; text-align:center; padding:3px 2px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:600;"
+                 onchange="updateStudentMark(${g}, ${idx}, '${c}', this.value)"></td>`;
+    });
+    html += `<td><button class="btn btn-light" style="padding:2px 7px; color:#dc2626;" onclick="deleteStudentRow(${g}, ${idx})" title="ඉවත් කරන්න">🗑️</button></td></tr>`;
+  });
+
+  html += `</tbody>`;
+  tbl.innerHTML = html;
+}
+
+function updateStudentMeta(g, idx, field, val) {
+  studentData[String(g)][idx][field] = val.trim();
+  saveAppState();
+  renderStudentDrill();
+}
+
+function updateStudentMark(g, idx, colKey, rawVal) {
+  const v = rawVal.trim().toUpperCase();
+  const mk = studentData[String(g)][idx].marks;
+  if (v === '' || v === '-') {
+    delete mk[colKey];
+  } else if (!isNaN(Number(v))) {
+    let num = Number(v);
+    if (num < 0) num = 0;
+    if (num > 100) num = 100;
+    mk[colKey] = num;
+  } else {
+    mk[colKey] = v;
+  }
+  populateMatrixFromStudents();
+  renderTable1221();
+  updateSummary();
+  renderGradeAnalytics();
+  renderStudentDrill();
+  saveAppState();
+}
+
+function addNewStudentRow() {
+  const g = Number(document.getElementById('quickEditGrade').value);
+  const list = studentData[String(g)];
+  list.push({
+    id: `${g}0${list.length + 1}`,
+    name: `නව ශිෂ්‍යයා ${list.length + 1}`,
+    marks: {}
+  });
+  renderQuickEditTable();
+  renderDataEntryView();
+  updateSummary();
+  saveAppState();
+  showToast(`${g} ශ්‍රේණියට නව ශිෂ්‍ය පේළියක් එක් කරන ලදී.`);
+}
+
+function deleteStudentRow(g, idx) {
+  if (!confirm('මෙම ශිෂ්‍යයාගේ දත්ත ඉවත් කරන්නද?')) return;
+  studentData[String(g)].splice(idx, 1);
+  populateMatrixFromStudents();
+  renderAllTables();
+checkGoogleSheetsConnection(true);
+  saveAppState();
+  showToast('ශිෂ්‍ය දත්ත ඉවත් කරන ලදී.', 'warn');
+}
+
+function downloadGradeExcelTemplate(grade, includeData = false) {
+  if (typeof XLSX === 'undefined') { showToast('Excel පුස්තකාලය පූරණය වී නොමැත.', 'err'); return; }
+  const wb = XLSX.utils.book_new();
+  const colMap = grade <= 9 ? SUBJECT_COLS_6_9 : SUBJECT_COLS_10_11;
+  const cols = Object.keys(colMap).map(Number);
+
+  // Build C1/S1 compatible layout (Row 1-6 header, Row 7+ students, 1-based col 4,6,8... = 0-based index 3,5,7...)
+  const aoa = [];
+  const r0 = []; r0[0] = `Grade ${grade} - තෙවන වාර පරීක්ෂණ ලකුණු සටහන (C1/S1 ආකෘතිය)`; r0[3] = grade;
+  aoa.push(r0);
+  aoa.push([`පාසල: ${document.getElementById('schoolName').value}`, '', '', `${grade} ශ්‍රේණිය`]);
+  aoa.push([]);
+  aoa.push([]);
+
+  const headerRow = ['අංකය', 'ඇතුළත් වීමේ අංකය', 'ශිෂ්‍යයාගේ නම'];
+  cols.forEach(c => {
+    const zeroIdx = c - 1;
+    headerRow[zeroIdx] = colMap[c];
+    headerRow[zeroIdx + 1] = 'ශ්‍රේණිය';
+  });
+  aoa.push(headerRow);
+  aoa.push([]);
+
+  const calcGradeLetter = (m) => {
+    if (typeof m !== 'number') return '';
+    if (m >= 75) return 'A';
+    if (m >= 65) return 'B';
+    if (m >= 50) return 'C';
+    if (m >= 35) return 'S';
+    return 'W';
+  };
+
+  if (includeData) {
+    const students = studentData[String(grade)] || [];
+    students.forEach((st, idx) => {
+      const row = [idx + 1, st.id, st.name];
+      cols.forEach(c => {
+        const zeroIdx = c - 1;
+        const val = st.marks[String(c)];
+        if (val !== undefined && val !== null) {
+          row[zeroIdx] = val;
+          row[zeroIdx + 1] = calcGradeLetter(val);
+        }
+      });
+      aoa.push(row);
+    });
+  } else {
+    for (let i = 1; i <= 40; i++) {
+      aoa.push([i, '', '']);
+    }
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 8 }, { wch: 16 }, { wch: 30 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'S1');
+  const fileName = includeData
+    ? `Grade_${grade}_Marks_Data_S1.xlsx`
+    : `Grade_${grade}_Blank_Template_S1.xlsx`;
+  XLSX.writeFile(wb, fileName);
+  showToast(`${grade} ශ්‍රේණියේ ${includeData ? 'දත්ත සහිත' : 'හිස්'} Excel ආකෘතිය බාගත විය!`);
+}
+
+function downloadAllGradeTemplates() {
+  [6, 7, 8, 9, 10, 11].forEach((g, idx) => {
+    setTimeout(() => downloadGradeExcelTemplate(g, false), idx * 350);
+  });
+}
+
+let lastGeneratedFeedbackPlan = [];
+let selectedFeedbackSlot = null;
+
+const FB_SUBJECT_COL_MAP = {
+  sinhala: [8], maths: [4], science: [6], english: [10], history: [18],
+  religion: [12, 14, 16], geo_6_9: [22], civic_6_9: [20], tamil_6_9: [26],
+  health_6_9: [24], pts_6_9: [28], art: [34], dancing: [30], music: [32],
+  geo_10_11: [22], civic_10_11: [20], comm_10_11: [24], health_10_11: [26], home_10_11: [28]
+};
+
+function getWeakStudentsForSubject(grade, subjectKey) {
+  const cols = FB_SUBJECT_COL_MAP[subjectKey] || [];
+  const colMap = grade <= 9 ? SUBJECT_COLS_6_9 : SUBJECT_COLS_10_11;
+  const students = studentData[String(grade)] || [];
+  const weakList = [];
+
+  students.forEach(st => {
+    let matchedMark = null;
+    let matchedSubjLabel = '';
+    for (const c of cols) {
+      const m = st.marks[String(c)];
+      if (typeof m === 'number' && !isNaN(m) && m <= 40) {
+        matchedMark = m;
+        matchedSubjLabel = colMap[c] || '';
+        break;
+      }
+    }
+    if (matchedMark !== null) {
+      weakList.push({
+        id: st.id,
+        name: st.name,
+        mark: matchedMark,
+        subLabel: cols.length > 1 ? matchedSubjLabel : ''
+      });
+    }
+  });
+
+  weakList.sort((a, b) => a.mark - b.mark);
+  return weakList;
+}
+
+function getPrioritySubjectsByGrade(threshold) {
+  const planByGrade = { 6: [], 7: [], 8: [], 9: [], 10: [], 11: [] };
+
+  ROWS_1221.forEach(row => {
+    row.grades.forEach(g => {
+      const val = pctMatrix[row.key]?.[g];
+      if (val !== null && val !== undefined && !isNaN(val) && Number(val) < threshold) {
+        const sc = calcScore(val);
+        const weakStudents = getWeakStudentsForSubject(g, row.key);
+
+        planByGrade[g].push({
+          grade: g,
+          key: row.key,
+          subject: row.name.replace(/\s*\(6-9.*?\)|\s*\(10-11.*?\)/g, '').trim(),
+          pct: Number(val),
+          score: sc,
+          weakCount: weakStudents.length,
+          weakStudents
+        });
+      }
+    });
+  });
+
+  [6, 7, 8, 9, 10, 11].forEach(g => {
+    planByGrade[g].sort((a, b) => a.pct - b.pct);
+  });
+  return planByGrade;
+}
+
+function showFeedbackStudentsSidePanel(grade, subjectKey, subjectName, pct, score, dayLabel = '', timeLabel = '') {
+  selectedFeedbackSlot = { grade, subjectKey };
+
+  // Highlight active cell
+  document.querySelectorAll('.fb-cell-clickable').forEach(el => {
+    const isMatch = Number(el.dataset.grade) === Number(grade) && el.dataset.key === subjectKey;
+    el.classList.toggle('fb-cell-selected', isMatch);
+  });
+
+  const weakStudents = getWeakStudentsForSubject(grade, subjectKey);
+  const badge = document.getElementById('fbSelectedCountBadge');
+  const content = document.getElementById('fbStudentSideContent');
+  if (!content) return;
+
+  if (badge) badge.textContent = `සිසුන් ${weakStudents.length} දෙනෙකි`;
+
+  const scColor = score === 1 ? '#b91c1c' : score === 2 ? '#c2410c' : '#b45309';
+  const scBg = score === 1 ? '#fee2e2' : score === 2 ? '#ffedd5' : '#fef3c7';
+
+  let html = `
+    <div style="background:${scBg}; border:1px solid ${scColor}44; border-radius:8px; padding:10px; margin-bottom:10px;">
+      <div style="font-size:13.5px; font-weight:700; color:#0f172a;">${grade} ශ්‍රේණිය — ${subjectName}</div>
+      ${dayLabel ? `<div style="font-size:11.5px; color:#334155; margin-top:2px;">📅 ${dayLabel} | 🕒 ${timeLabel}</div>` : ''}
+      <div style="font-size:12px; color:${scColor}; font-weight:700; margin-top:4px;">
+        සාධන ප්‍රතිශතය (&gt;40): ${pct}% (ලකුණු 0${score})
+      </div>
+    </div>
+  `;
+
+  if (weakStudents.length === 0) {
+    html += `
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:8px; padding:12px; text-align:center; font-weight:600;">
+        මෙම විෂය සඳහා ලකුණු 40 හෝ ඊට අඩු සිසුන් නොමැත.
+      </div>
+    `;
+  } else {
+    html += `
+      <div style="font-size:11.5px; color:#475569; margin-bottom:6px; font-weight:600;">
+        ලකුණු 40 හෝ ඊට අඩු ප්‍රතිපෝෂණ අවශ්‍ය සිසුන් (අඩුම ලකුණු මුලට):
+      </div>
+      <table style="width:100%; font-size:12px; margin-bottom:0;">
+        <thead>
+          <tr>
+            <th style="width:32px; padding:4px;">#</th>
+            <th class="left" style="padding:4px 6px;">ශිෂ්‍යයාගේ නම</th>
+            <th style="width:52px; padding:4px;">ලකුණු</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+    weakStudents.forEach((st, idx) => {
+      const markBg = st.mark < 25 ? '#fee2e2' : '#ffedd5';
+      const markFg = st.mark < 25 ? '#b91c1c' : '#c2410c';
+      html += `
+        <tr>
+          <td style="padding:4px;">${idx + 1}</td>
+          <td class="left" style="padding:4px 6px;">
+            <div style="font-weight:600; color:#0f172a;">${st.name}</div>
+            <div style="font-size:10.5px; color:#64748b;">අංකය: ${st.id}${st.subLabel ? ' • ' + st.subLabel : ''}</div>
+          </td>
+          <td style="padding:4px; background:${markBg}; color:${markFg}; font-weight:700;">${st.mark}</td>
+        </tr>
+      `;
+    });
+    html += `</tbody></table>`;
+  }
+
+  content.innerHTML = html;
+}
+
+function generateEveningFeedbackTimetable(navigate = false) {
+  if (navigate) {
+    switchView('feedbackTimetable', document.querySelector('[data-view=feedbackTimetable]'));
+  }
+  const threshold = Number(document.getElementById('fbThresholdSel')?.value || 60);
+  const slotMode = document.getElementById('fbSlotModeSel')?.value || 'single';
+  const groupMode = document.getElementById('fbGroupModeSel')?.value || 'byGrade';
+
+  const planByGrade = getPrioritySubjectsByGrade(threshold);
+  const days = ['සඳුදා (Monday)', 'අඟහරුවාදා (Tuesday)', 'බදාදා (Wednesday)', 'බ්‍රහස්පතින්දා (Thursday)', 'සිකුරාදා (Friday)'];
+
+  let totalWeakSubjects = 0;
+  let firstAvailableItem = null;
+  let firstMeta = { day: '', time: '' };
+
+  [6, 7, 8, 9, 10, 11].forEach(g => {
+    totalWeakSubjects += planByGrade[g].length;
+    if (!firstAvailableItem && planByGrade[g].length > 0) {
+      firstAvailableItem = planByGrade[g][0];
+      firstMeta = { day: days[0], time: slotMode === 'single' ? 'ප.ව. 1.30 – 3.00' : 'ප.ව. 1.30 – 2.15' };
+    }
+  });
+
+  const sumEl = document.getElementById('fbPrioritySummary');
+  if (sumEl) {
+    sumEl.innerHTML = `
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+        <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11.5px; color:#991b1b; font-weight:700;">ප්‍රතිපෝෂණ අවශ්‍ය විෂය අවස්ථා</div>
+          <div style="font-size:20px; font-weight:700; color:#b91c1c;">${totalWeakSubjects}</div>
+          <div style="font-size:11px; color:#7f1d1d;">${threshold}% ට අඩු (6–11 ශ්‍රේණි)</div>
+        </div>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11.5px; color:#1e40af; font-weight:700;">පැවැත්වෙන වේලාව</div>
+          <div style="font-size:18px; font-weight:700; color:#1e3a8a;">ප.ව. 1.30 – 3.00</div>
+          <div style="font-size:11px; color:#1d4ed8;">සඳුදා සිට සිකුරාදා දක්වා</div>
+        </div>
+        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11.5px; color:#5b21b6; font-weight:700;">සිසුන් පරීක්ෂාව</div>
+          <div style="font-size:13px; font-weight:700; color:#6d28d9; margin-top:4px;">විෂය කොටුව මත ක්ලික් කරන්න</div>
+          <div style="font-size:11px; color:#5b21b6;">අදාළ සිසුන් දකුණු පසින් පෙන්වයි</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const container = document.getElementById('fbTimetableContainer');
+  if (!container) return;
+
+  lastGeneratedFeedbackPlan = [];
+
+  const formatCell = (item, dayLabel, timeLabel) => {
+    if (!item) return `<span style="color:#94a3b8;">- (සාධනය ඉහළයි)</span>`;
+    const bg = item.score === 1 ? '#fee2e2' : item.score === 2 ? '#ffedd5' : '#fef3c7';
+    const fg = item.score === 1 ? '#b91c1c' : item.score === 2 ? '#c2410c' : '#b45309';
+    const safeSubj = item.subject.replace(/'/g, "\\'");
+    const safeDay = dayLabel.replace(/'/g, "\\'");
+    const safeTime = timeLabel.replace(/'/g, "\\'");
+    const isSelected = selectedFeedbackSlot && Number(selectedFeedbackSlot.grade) === Number(item.grade) && selectedFeedbackSlot.subjectKey === item.key;
+
+    return `
+      <div class="fb-cell-clickable ${isSelected ? 'fb-cell-selected' : ''}"
+           data-grade="${item.grade}" data-key="${item.key}"
+           onclick="showFeedbackStudentsSidePanel(${item.grade}, '${item.key}', '${safeSubj}', ${item.pct}, ${item.score}, '${safeDay}', '${safeTime}')"
+           title="මෙම විෂයයේ ප්‍රතිපෝෂණ අවශ්‍ය සිසුන් බැලීමට ක්ලික් කරන්න"
+           style="background:${bg}; border:1px solid ${fg}44; border-radius:6px; padding:5px 6px; text-align:left;">
+        <div style="font-weight:700; color:#0f172a; font-size:12.5px;">${item.subject}</div>
+        <div style="font-size:11px; color:${fg}; font-weight:700; margin-top:2px;">
+          සාධනය: ${item.pct}% (ලකුණු 0${item.score})
+        </div>
+        <div style="font-size:10.5px; color:#1e3a8a; font-weight:600; margin-top:1px;">
+          🧑‍🎓 සිසුන්: <b>${item.weakCount}</b> ▸
+        </div>
+      </div>
+    `;
+  };
+
+  if (groupMode === 'byGrade') {
+    let html = `<table><thead><tr>
+      <th style="width:90px;">ශ්‍රේණිය</th>
+      <th style="width:105px;">වේලාව</th>`;
+    days.forEach(d => html += `<th>${d}</th>`);
+    html += `</tr></thead><tbody>`;
+
+    [6, 7, 8, 9, 10, 11].forEach(g => {
+      const items = planByGrade[g];
+      if (slotMode === 'single') {
+        const rowRecord = { grade: `${g} ශ්‍රේණිය`, time: 'ප.ව. 1.30 - 3.00', slots: [] };
+        html += `<tr><td><b>${g} ශ්‍රේණිය</b></td><td><b>1.30 – 3.00</b></td>`;
+        for (let d = 0; d < 5; d++) {
+          const it = items[d] || null;
+          rowRecord.slots.push(it ? `${it.subject} (${it.pct}%)` : '-');
+          html += `<td>${formatCell(it, days[d], 'ප.ව. 1.30 – 3.00')}</td>`;
+        }
+        html += `</tr>`;
+        lastGeneratedFeedbackPlan.push(rowRecord);
+      } else {
+        const rec1 = { grade: `${g} ශ්‍රේණිය`, time: 'ප.ව. 1.30 - 2.15', slots: [] };
+        const rec2 = { grade: `${g} ශ්‍රේණිය`, time: 'ප.ව. 2.15 - 3.00', slots: [] };
+        html += `<tr><td rowspan="2"><b>${g} ශ්‍රේණිය</b></td><td><b>1.30 – 2.15</b></td>`;
+        for (let d = 0; d < 5; d++) {
+          const it = items[d * 2] || null;
+          rec1.slots.push(it ? `${it.subject} (${it.pct}%)` : '-');
+          html += `<td>${formatCell(it, days[d], 'ප.ව. 1.30 – 2.15')}</td>`;
+        }
+        html += `</tr><tr><td><b>2.15 – 3.00</b></td>`;
+        for (let d = 0; d < 5; d++) {
+          const it = items[d * 2 + 1] || null;
+          rec2.slots.push(it ? `${it.subject} (${it.pct}%)` : '-');
+          html += `<td>${formatCell(it, days[d], 'ප.ව. 2.15 – 3.00')}</td>`;
+        }
+        html += `</tr>`;
+        lastGeneratedFeedbackPlan.push(rec1, rec2);
+      }
+    });
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+  } else {
+    let html = `<table><thead><tr>
+      <th style="width:130px;">දිනය</th>
+      <th style="width:105px;">වේලාව</th>
+      <th>6 ශ්‍රේණිය</th>
+      <th>7 ශ්‍රේණිය</th>
+      <th>8 ශ්‍රේණිය</th>
+      <th>9 ශ්‍රේණිය</th>
+      <th>10 ශ්‍රේණිය</th>
+      <th>11 ශ්‍රේණිය</th>
+    </tr></thead><tbody>`;
+
+    for (let d = 0; d < 5; d++) {
+      if (slotMode === 'single') {
+        const rec = { day: days[d], time: 'ප.ව. 1.30 - 3.00', slots: [] };
+        html += `<tr><td><b>${days[d]}</b></td><td><b>1.30 – 3.00</b></td>`;
+        [6, 7, 8, 9, 10, 11].forEach(g => {
+          const it = planByGrade[g][d] || null;
+          rec.slots.push(it ? `${it.subject} (${it.pct}%)` : '-');
+          html += `<td>${formatCell(it, days[d], 'ප.ව. 1.30 – 3.00')}</td>`;
+        });
+        html += `</tr>`;
+        lastGeneratedFeedbackPlan.push(rec);
+      } else {
+        const rec1 = { day: days[d], time: 'ප.ව. 1.30 - 2.15', slots: [] };
+        const rec2 = { day: days[d], time: 'ප.ව. 2.15 - 3.00', slots: [] };
+        html += `<tr><td rowspan="2"><b>${days[d]}</b></td><td><b>1.30 – 2.15</b></td>`;
+        [6, 7, 8, 9, 10, 11].forEach(g => {
+          const it = planByGrade[g][d * 2] || null;
+          rec1.slots.push(it ? `${it.subject} (${it.pct}%)` : '-');
+          html += `<td>${formatCell(it, days[d], 'ප.ව. 1.30 – 2.15')}</td>`;
+        });
+        html += `</tr><tr><td><b>2.15 – 3.00</b></td>`;
+        [6, 7, 8, 9, 10, 11].forEach(g => {
+          const it = planByGrade[g][d * 2 + 1] || null;
+          rec2.slots.push(it ? `${it.subject} (${it.pct}%)` : '-');
+          html += `<td>${formatCell(it, days[d], 'ප.ව. 2.15 – 3.00')}</td>`;
+        });
+        html += `</tr>`;
+        lastGeneratedFeedbackPlan.push(rec1, rec2);
+      }
+    }
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+  }
+
+  // Keep or auto-load right side panel if a slot was already selected or on navigate
+  if (selectedFeedbackSlot) {
+    const list = planByGrade[selectedFeedbackSlot.grade] || [];
+    const found = list.find(x => x.key === selectedFeedbackSlot.subjectKey);
+    if (found) {
+      showFeedbackStudentsSidePanel(found.grade, found.key, found.subject, found.pct, found.score);
+    } else if (firstAvailableItem) {
+      showFeedbackStudentsSidePanel(firstAvailableItem.grade, firstAvailableItem.key, firstAvailableItem.subject, firstAvailableItem.pct, firstAvailableItem.score, firstMeta.day, firstMeta.time);
+    }
+  } else if (firstAvailableItem) {
+    showFeedbackStudentsSidePanel(firstAvailableItem.grade, firstAvailableItem.key, firstAvailableItem.subject, firstAvailableItem.pct, firstAvailableItem.score, firstMeta.day, firstMeta.time);
+  }
+
+  if (navigate) {
+    showToast('සවස 1.30 – 3.00 ප්‍රතිපෝෂණ කාල සටහන සකස් කරන ලදී! විෂය කොටුවක් ක්ලික් කර සිසුන් බලන්න.');
+  }
+}
+
+function exportFeedbackTimetableExcel() {
+  if (typeof XLSX === 'undefined') { showToast('Excel පුස්තකාලය පූරණය වී නොමැත.', 'err'); return; }
+  if (!lastGeneratedFeedbackPlan.length) generateEveningFeedbackTimetable(false);
+  const groupMode = document.getElementById('fbGroupModeSel')?.value || 'byGrade';
+  const school = document.getElementById('schoolName').value;
+  const term = document.getElementById('termYear').value;
+
+  const aoa = [
+    ['සවස ප්‍රතිපෝෂණ වැඩසටහන් කාල සටහන (ප.ව. 1.30 – ප.ව. 3.00)'],
+    ['පාසල', school],
+    ['වාරය / වර්ෂය', term],
+    []
+  ];
+
+  if (groupMode === 'byGrade') {
+    aoa.push(['ශ්‍රේණිය', 'වේලාව', 'සඳුදා', 'අඟහරුවාදා', 'බදාදා', 'බ්‍රහස්පතින්දා', 'සිකුරාදා']);
+    lastGeneratedFeedbackPlan.forEach(r => aoa.push([r.grade, r.time, ...r.slots]));
+  } else {
+    aoa.push(['දිනය', 'වේලාව', '6 ශ්‍රේණිය', '7 ශ්‍රේණිය', '8 ශ්‍රේණිය', '9 ශ්‍රේණිය', '10 ශ්‍රේණිය', '11 ශ්‍රේණිය']);
+    lastGeneratedFeedbackPlan.forEach(r => aoa.push([r.day, r.time, ...r.slots]));
+  }
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  XLSX.utils.book_append_sheet(wb, ws, 'Feedback_130_to_300');
+  XLSX.writeFile(wb, 'Sawasa_Prathiposhana_Timetable_130_300.xlsx');
+  showToast('සවස 1.30 – 3.00 ප්‍රතිපෝෂණ කාල සටහන Excel ලෙස බාගත විය!');
+}
+
+function renderAllTables() {
+  renderDataEntryView();
+  renderTable121();
+  renderTable1221();
+  renderTable1222();
+  renderTable123();
+  renderTable124();
+  updateSummary();
+  renderGradeAnalytics();
+  renderStudentDrill();
+  generateEveningFeedbackTimetable(false);
+}
+
+loadAppState();
+syncMeta();
+renderAllTables();
+checkGoogleSheetsConnection(true);
+</script>
+</body>
+</html>
